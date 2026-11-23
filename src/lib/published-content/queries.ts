@@ -2,7 +2,7 @@ import {cache} from 'react';
 import {unstable_cache} from 'next/cache';
 import {prisma} from '@/lib/db/prisma';
 import type {ImportedDocument} from '@/lib/solution-import/types';
-import {PRODUCT_CONTENT_TAG,SOLUTION_CONTENT_TAG,type PublishedKind} from './constants';
+import {PUBLISHED_PAGE_TTL,publishedPageTag,type PublishedKind} from './constants';
 
 const visible={isDraft:false,contentMode:'HTML',publishedRevisionId:{not:null}} as const;
 const pointer={id:true,slug:true,publishedRevisionId:true,isListed:true} as const;
@@ -18,7 +18,32 @@ async function readSolution(slug:string){
  const revision=await prisma.solutionRevision.findFirst({where:{id:solution.publishedRevisionId,solutionId:solution.id},select:{document:true}});
  return revision?{id:solution.id,slug:solution.slug,isListed:solution.isListed,revisionId:solution.publishedRevisionId,document:revision.document as unknown as ImportedDocument}:null;
 }
-// Persistent cache is public-only. React cache also shares the metadata/page lookup per request.
-const product=unstable_cache(readProduct,['public-product-document-v2'],{tags:[PRODUCT_CONTENT_TAG],revalidate:300});
-const solution=unstable_cache(readSolution,['public-solution-document-v2'],{tags:[SOLUTION_CONTENT_TAG],revalidate:300});
-export const getPublishedPage=cache(async(kind:PublishedKind,slug:string)=>kind==='products'?product(slug):solution(slug));
+async function readPortfolio(slug: string) {
+ const project = await prisma.portfolioProject.findFirst({
+  where: {...visible, slug},
+  select: {id:true, slug:true, publishedRevisionId:true},
+ });
+ if (!project?.publishedRevisionId) return null;
+ const revision = await prisma.portfolioRevision.findFirst({
+  where: {id:project.publishedRevisionId, projectId:project.id},
+  select: {document:true},
+ });
+ return revision ? {
+  id:project.id,
+  slug:project.slug,
+  isListed:true,
+  revisionId:project.publishedRevisionId,
+  document:revision.document as unknown as ImportedDocument,
+ } : null;
+}
+
+const readers = {products:readProduct, solutions:readSolution, portfolio:readPortfolio};
+
+// Each address has its own tag. Metadata and rendering share the same read.
+export const getPublishedPage = cache(async (kind: PublishedKind, slug: string) => {
+ if (slug.length > 100) return null;
+ return unstable_cache(readers[kind], ['public-document-v3', kind], {
+  tags:[publishedPageTag(kind, slug)],
+  revalidate:PUBLISHED_PAGE_TTL,
+ })(slug);
+});

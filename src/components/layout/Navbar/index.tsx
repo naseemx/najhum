@@ -8,11 +8,14 @@ import type { PublishedSolutionItem } from "./menu-data";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
 import { Search } from 'lucide-react';
-import UniversalSearch from './UniversalSearch';
+import dynamic from 'next/dynamic';
+import { loadSolutions } from './load-solutions';
 import './search.css';
 import { CTAButton } from "./CTAButton";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
+
+const UniversalSearch = dynamic(() => import('./UniversalSearch'), {ssr:false});
 
 /**
  * Navbar
@@ -28,15 +31,13 @@ export default function Navbar() {
   useEffect(() => { function shortcut(event: KeyboardEvent) { if (pathname.startsWith('/admin')) return; if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setSearchOpen(true); } } window.addEventListener('keydown',shortcut); return () => window.removeEventListener('keydown',shortcut); }, [pathname]);
   const [solutions, setSolutions] = useState<PublishedSolutionItem[]>([]);
 
+  const adminPage = pathname.startsWith('/admin');
   useEffect(() => {
-    if (pathname.startsWith('/admin')) return;
-    const controller = new AbortController();
-    fetch('/api/solutions/published', { signal: controller.signal })
-      .then((response) => { if (!response.ok) throw new Error('Failed to load solutions'); return response.json(); })
-      .then((data) => setSolutions(data.solutions || []))
-      .catch((error) => { if (error.name !== 'AbortError') console.error(error); });
-    return () => controller.abort();
-  }, [pathname]);
+    if (adminPage) return;
+    let active = true;
+    loadSolutions().then(items => { if (active) setSolutions(items); }).catch(console.error);
+    return () => { active = false; };
+  }, [adminPage]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -111,7 +112,7 @@ export default function Navbar() {
       <div className="lg:hidden">
         <MobileNav onSearch={() => setSearchOpen(true)} solutions={solutions} />
       </div>
-      <UniversalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && <UniversalSearch open onClose={() => setSearchOpen(false)} />}
     </>
   );
 }

@@ -4,8 +4,14 @@ vi.mock('@/lib/db/prisma',()=>({prisma:{product:{findFirst:mocks.product},soluti
 vi.mock('next/cache',()=>({unstable_cache:(fn:unknown,key:string[],options:{tags:string[]})=>{mocks.wrappers.push({key,tags:options.tags});return fn;}}));
 import {getPublishedPage} from './queries';
 beforeEach(()=>vi.clearAllMocks());
-it('uses separate invalidation tags for public products and solutions',()=>{
- expect(mocks.wrappers).toEqual(expect.arrayContaining([expect.objectContaining({tags:['published-products-v1']}),expect.objectContaining({tags:['published-solutions-v1']})]));
+it('uses different invalidation tags for individual addresses',async()=>{
+ mocks.product.mockResolvedValue(null);
+ mocks.solution.mockResolvedValue(null);
+ await getPublishedPage('products','meter');
+ await getPublishedPage('solutions','cold');
+ expect(mocks.wrappers.map(wrapper=>wrapper.tags)).toEqual([
+  ['published-page:products:meter'], ['published-page:solutions:cold'],
+ ]);
 });
 it('only reads the published product revision and excludes private columns from the pointer query',async()=>{
  mocks.product.mockResolvedValue({id:'p',slug:'meter',publishedRevisionId:'live'});mocks.productRevision.mockResolvedValue({document:{html:'published'}});

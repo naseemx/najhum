@@ -1,4 +1,5 @@
 import {it,expect,vi} from 'vitest';
+vi.mock('next/cache', () => ({ unstable_cache: (read: unknown) => read }));
 const find=vi.hoisted(()=>vi.fn());
 vi.mock('@/lib/db/prisma',()=>({prisma:{solution:{findMany:find}}}));
 import {GET} from './route';

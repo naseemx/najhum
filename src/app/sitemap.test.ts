@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock('next/cache', () => ({ unstable_cache: (read: unknown) => read }));
 const db=vi.hoisted(()=>({solutions:vi.fn(),products:vi.fn(),blogs:vi.fn(),settings:vi.fn(),projects:vi.fn(),portfolioSettings:vi.fn()}));
 vi.mock("@/lib/db/prisma",()=>({prisma:{solution:{findMany:db.solutions},product:{findMany:db.products},blogPost:{findMany:db.blogs},blogSettings:{findUnique:db.settings},portfolioProject:{findMany:db.projects},portfolioSettings:{findUnique:db.portfolioSettings}}}));
 import sitemap from "./sitemap";

@@ -17,5 +17,5 @@ export async function POST(req:NextRequest){try{
  if(data.kind==='category')record=data.id?await prisma.productCategory.update({where:{id:data.id},data:{...common,icon:data.icon}}):await prisma.productCategory.create({data:{...common,slug:common.slug!,icon:data.icon}});
  else if(data.kind==='group')record=data.id?await prisma.productFilterGroup.update({where:{id:data.id},data:common}):await prisma.productFilterGroup.create({data:{...common,slug:common.slug!}});
  else {if(!data.groupId)throw apiErrors.badRequest('Choose a filter group.');const group=await prisma.productFilterGroup.findUnique({where:{id:data.groupId}});if(!group)throw apiErrors.notFound();if(data.id){const existing=await prisma.productFilterOption.findFirst({where:{id:data.id,groupId:data.groupId}});if(!existing)throw apiErrors.notFound();}record=data.id?await prisma.productFilterOption.update({where:{id:data.id},data:common}):await prisma.productFilterOption.create({data:{...common,slug:common.slug!,groupId:data.groupId}});}
- refreshProducts();return NextResponse.json({record,taxonomy:await getTaxonomy()});
+ await refreshProducts();return NextResponse.json({record,taxonomy:await getTaxonomy()});
  }catch(error){return handleApiError(error);}}

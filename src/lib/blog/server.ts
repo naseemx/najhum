@@ -20,6 +20,8 @@ export function refreshBlog(...slugs: string[]) {
     revalidatePath('/blogs');
     revalidatePath('/sitemap.xml');
     revalidatePath('/admin/blogs');
-    for (const slug of slugs)
+    // Article pages include the latest related stories.
+    if (slugs.length) revalidatePath('/blogs/[slug]', 'page');
+    for (const slug of new Set(slugs))
         revalidatePath(`/blogs/${slug}`);
 }

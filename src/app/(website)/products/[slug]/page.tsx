@@ -6,7 +6,7 @@ import {buildMetadata,pageSchema,absoluteSiteUrl} from '@/lib/seo';
 import StructuredData from '@/components/seo/StructuredData';
 import ImportedProduct from '@/components/products/ImportedProduct';
 import {getRelatedCatalogProducts,getProductCardCategories} from '@/lib/products/catalog';
-export const revalidate=300;
+export const revalidate=3600;
 export async function generateStaticParams(){return [];}
 type Props={params:Promise<{slug:string}>};
 const get=(slug:string)=>getPublishedPage('products',slug);

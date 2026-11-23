@@ -13,9 +13,14 @@ it('refuses draft, unpublished or deleted documents',async()=>{
 });
 it('refuses old revision IDs after a new publication',async()=>{expect((await request('page.css','old')).status).toBe(404);});
 it.each(['index.html','metadata.json','script--1.js','script-01.js','script-99.js'])('does not expose arbitrary document fields: %s',async file=>{expect((await request(file)).status).toBe(404);});
-it('does not provide private preview or portfolio content through this endpoint',async()=>{expect((await request('page.css','live','preview')).status).toBe(404);expect(get).not.toHaveBeenCalled();});
+it('does not provide private preview content through this endpoint',async()=>{expect((await request('page.css','live','preview')).status).toBe(404);expect(get).not.toHaveBeenCalled();});
 
 it('serves assets for a published unlisted page',async()=>{
  get.mockResolvedValue({isListed:false,revisionId:'live',document:{css:'body{}',scripts:[]}});
  expect((await request('page.css')).status).toBe(200);
+});
+
+it('serves assets for the current published portfolio revision',async()=>{
+ expect((await request('page.css','live','portfolio')).status).toBe(200);
+ expect(get).toHaveBeenCalledWith('portfolio','meter');
 });

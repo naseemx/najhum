@@ -1,12 +1,14 @@
 import { revalidatePath,revalidateTag } from 'next/cache';
-import {SOLUTION_CONTENT_TAG} from '@/lib/published-content/constants';
+import {SOLUTION_CONTENT_TAG,publishedPageTag} from '@/lib/published-content/constants';
 import { getSolutionById } from '@/lib/db/queries/solutions';
 
-export function revalidateSolutions(slug?: string) {
+export function revalidateSolutions(...slugs: (string | undefined)[]) {
   revalidateTag(SOLUTION_CONTENT_TAG,{expire:0});
-  revalidatePath('/solutions/[slug]','page');
-  if (slug) revalidatePath(`/solutions/${slug}`);
-  revalidatePath('/', 'layout');
+  for (const slug of new Set(slugs)) {
+    if (!slug) continue;
+    revalidateTag(publishedPageTag('solutions', slug), {expire:0});
+    revalidatePath(`/solutions/${slug}`);
+  }
   revalidatePath('/admin/solutions');
   revalidatePath('/solutions');
   for (const platform of ['iotrics', 'evoltics', 'cropifai']) revalidatePath(`/platforms/${platform}`);

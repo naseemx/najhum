@@ -7,7 +7,7 @@ type Context={params:Promise<{kind:string;slug:string;revision:string;file:strin
 export async function GET(_request:Request,{params}:Context){
  const {kind,slug,revision,file}=await params;
  const script=/^script-(0|[1-9]\d*)\.js$/.exec(file);
- if(!['products','solutions'].includes(kind)||(file!=='page.css'&&!script))return missing();
+ if(!['products','solutions','portfolio'].includes(kind)||(file!=='page.css'&&!script))return missing();
  const page=await getPublishedPage(kind as PublishedKind,slug);
  if(!page||page.revisionId!==revision)return missing();
  const source=file==='page.css'?preparePublishedCss(page.document.css,kind as PublishedKind,page.slug||slug):page.document.scripts[Number(script![1])];

@@ -8,8 +8,41 @@ import {describeAssets} from '@/lib/solution-import/asset-edits';
 import {cleanUnusedImportAssets} from '@/lib/solution-import/storage-cleanup';
 import type {ImportedDocument} from '@/lib/solution-import/types';
 import {revalidatePath,revalidateTag} from 'next/cache';
-import {PRODUCT_CONTENT_TAG} from '@/lib/published-content/constants';
-export function refreshProducts(...slugs:string[]){revalidateTag(PRODUCT_CONTENT_TAG,{expire:0});revalidatePath('/products/[slug]','page');for(const path of ['/products','/admin/products','/admin/dashboard','/sitemap.xml',...slugs.map(s=>`/products/${s}`),'/platforms/iotrics','/platforms/evoltics','/platforms/cropifai'])revalidatePath(path);}
+import {PRODUCT_CONTENT_TAG,PRODUCT_TAXONOMY_TAG,publishedPageTag,relatedProductsTag} from '@/lib/published-content/constants';
+export async function getProductDependents(targetId: string) {
+ const links = await prisma.relatedProduct.findMany({
+  where:{targetId},
+  select:{source:{select:{id:true, slug:true}}},
+ });
+ return links.map(link => link.source);
+}
+
+export async function refreshProducts(product?: {
+ id: string;
+ slugs: (string | null)[];
+ dependents?: Awaited<ReturnType<typeof getProductDependents>>;
+}) {
+ revalidateTag(PRODUCT_CONTENT_TAG,{expire:0});
+ if (product) {
+  const dependents = product.dependents ?? await getProductDependents(product.id);
+  for (const slug of new Set([product.id, ...product.slugs])) {
+   if (!slug) continue;
+   revalidateTag(publishedPageTag('products', slug), {expire:0});
+   revalidatePath(`/products/${slug}`);
+  }
+  revalidateTag(relatedProductsTag(product.id), {expire:0});
+  for (const dependent of dependents) {
+   revalidateTag(relatedProductsTag(dependent.id), {expire:0});
+   revalidatePath(`/products/${dependent.id}`);
+   if (dependent.slug) revalidatePath(`/products/${dependent.slug}`);
+  }
+ } else {
+  revalidateTag(PRODUCT_TAXONOMY_TAG, {expire:0});
+  revalidatePath('/products/[slug]', 'page');
+ }
+ for (const path of ['/products','/admin/products','/admin/dashboard','/sitemap.xml',
+  '/platforms/iotrics','/platforms/evoltics','/platforms/cropifai']) revalidatePath(path);
+}
 export async function saveProductImport(id:string|undefined,document:ImportedDocument,actor:string,baseRevisionId?:string){
  const result=await prisma.$transaction(async tx=>{
   let product=id?await tx.product.findUnique({where:{id}}):null;

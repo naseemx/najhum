@@ -1,5 +1,6 @@
 'use client';
 import { useEffect,useState } from 'react';
+import { loadSolutions } from '../Navbar/load-solutions';
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
@@ -63,7 +64,13 @@ const companyLinks = [
 
 export function FooterLinks() {
   const [solutions,setSolutions]=useState<{title:string;href:string}[]>([]);
-  useEffect(()=>{const abort=new AbortController();fetch('/api/solutions/published',{signal:abort.signal}).then(r=>r.ok?r.json():{solutions:[]}).then(data=>setSolutions((data.solutions||[]).slice(0,5).map((s:{title:string;slug:string})=>({title:s.title,href:`/solutions/${s.slug}`})))).catch(()=>{});return ()=>abort.abort();},[]);
+  useEffect(() => {
+    let active = true;
+    loadSolutions().then(items => {
+      if (active) setSolutions(items.slice(0, 5).map(item => ({title:item.title, href:`/solutions/${item.slug}`})));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   return (
     <div className="w-full py-16 lg:py-20 px-6 sm:px-8 lg:px-12 max-w-7xl mx-auto relative z-10">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 xl:gap-12">

@@ -2,13 +2,10 @@ import { formatPublicCopy } from '@/lib/public-copy';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 
-/**
- * GET /api/solutions/published
- * 
- * Returns all published solutions (for public navigation)
- */
-export async function GET() {
-  try {
+import { unstable_cache } from 'next/cache';
+import { SOLUTION_CONTENT_TAG } from '@/lib/published-content/constants';
+
+const getPublishedSolutions = unstable_cache(async () => {
     const solutions = await prisma.solution.findMany({
       where: { isListed: true, isDraft: false, contentMode: 'HTML', publishedRevisionId: { not: null } },
       select: {
@@ -21,8 +18,19 @@ export async function GET() {
       },
       orderBy: { title: 'asc' },
     });
+    return formatPublicCopy(solutions);
+}, ['public-solutions-menu'], {tags:[SOLUTION_CONTENT_TAG], revalidate:3600});
 
-    return NextResponse.json({ solutions: formatPublicCopy(solutions) }, { status: 200 });
+/**
+ * GET /api/solutions/published
+ *
+ * Returns all published solutions (for public navigation)
+ */
+export async function GET() {
+  try {
+    const solutions = await getPublishedSolutions();
+
+    return NextResponse.json({ solutions: solutions }, { status: 200 });
   } catch (error) {
     console.error('[API] Error fetching published solutions:', error);
     return NextResponse.json(

@@ -8,7 +8,7 @@ import type {ImportedDocument} from '@/lib/solution-import/types';
 type Context={params:Promise<{id:string}>};
 export async function GET(req:NextRequest,{params}:Context){try{await requireAdmin(req);const product=await prisma.product.findUnique({where:{id:(await params).id}});if(!product)throw apiErrors.notFound();return NextResponse.json({product});}catch(error){return handleApiError(error);}}
 export async function PUT(req:NextRequest){try{await requireAdmin(req);return NextResponse.json({error:'Use the HTML/ZIP product editor.'},{status:410});}catch(error){return handleApiError(error);}}
-export async function DELETE(req:NextRequest,{params}:Context){try{await requireAdmin(req);requireSameOrigin(req);const {id}=await params;const removed=await prisma.$transaction(async tx=>{const product=await tx.product.findUniqueOrThrow({where:{id},include:{revisions:true}});await tx.product.delete({where:{id}});return product;});await cleanUnusedImportAssets(removed.revisions.map(r=>r.document as unknown as ImportedDocument)).catch(error=>console.error('Product cleanup failed',error));refreshProducts(removed.slug||removed.id);return new NextResponse(null,{status:204});}catch(error){return handleApiError(error);}}
+export async function DELETE(req:NextRequest,{params}:Context){try{await requireAdmin(req);requireSameOrigin(req);const {id}=await params;const removed=await prisma.$transaction(async tx=>{const product=await tx.product.findUniqueOrThrow({where:{id},include:{revisions:true}});const links=await tx.relatedProduct.findMany({where:{targetId:id},select:{source:{select:{id:true,slug:true}}}});await tx.product.delete({where:{id}});return {...product,dependents:links.map(link=>link.source)};});await cleanUnusedImportAssets(removed.revisions.map(r=>r.document as unknown as ImportedDocument)).catch(error=>console.error('Product cleanup failed',error));await refreshProducts({id,slugs:[removed.slug],dependents:removed.dependents});return new NextResponse(null,{status:204});}catch(error){return handleApiError(error);}}
 export async function PATCH(req:NextRequest,{params}:Context){
  try{
   await requireAdmin(req);requireSameOrigin(req);
@@ -25,6 +25,6 @@ export async function PATCH(req:NextRequest,{params}:Context){
    }
    return tx.product.update({where:{id},data:{isListed}});
   });
-  refreshProducts(product.slug||product.id);return NextResponse.json({product});
+  await refreshProducts({id:product.id,slugs:[product.slug]});return NextResponse.json({product});
  }catch(error){return handleApiError(error);}
 }

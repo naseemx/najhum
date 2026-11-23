@@ -3,7 +3,8 @@ import { prisma } from '@/lib/db/prisma';
 import { projectSchema, settingsSchema } from './schema';
 import { sanitizeBlogContent } from '@/lib/blog/content';
 import { apiErrors } from '@/lib/utils/api-error';
-import { revalidatePath } from 'next/cache';
+import { publishedPageTag } from '@/lib/published-content/constants';
+import { revalidatePath, revalidateTag } from 'next/cache';
 export const publishedProjects = { isDraft:false,publishedAt:{not:null},contentMode:'HTML',publishedRevisionId:{not:null} } as const;
 export async function getPortfolioSettings() { return settingsSchema.parse(await prisma.portfolioSettings.findUnique({where:{id:'main'}}) ?? {}); }
 export function prepareProject(input:unknown) {
@@ -17,4 +18,10 @@ export function prepareProject(input:unknown) {
 
  return data;
 }
-export function refreshPortfolio(...slugs:string[]) { for(const path of ['/portfolio','/admin/portfolio','/sitemap.xml',...slugs.map(slug=>`/portfolio/${slug}`)]) revalidatePath(path); }
+export function refreshPortfolio(...slugs: string[]) {
+ for (const slug of new Set(slugs)) {
+  revalidateTag(publishedPageTag('portfolio', slug), {expire:0});
+  revalidatePath(`/portfolio/${slug}`);
+ }
+ for (const path of ['/portfolio','/admin/portfolio','/sitemap.xml']) revalidatePath(path);
+}
