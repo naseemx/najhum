@@ -7,6 +7,8 @@ datasource db {
 }
 
 model Solution {
+  slugHistory String[] @default([])
+  @@index([slugHistory], type: Gin)
   id              String    @id @default(cuid())
   slug            String    @unique
   title           String
@@ -83,6 +85,8 @@ model PageContent {
 }
 
 model Product {
+  slugHistory String[] @default([])
+  @@index([slugHistory], type: Gin)
   id          String   @id @default(cuid())
   slug String? @unique
   modelCode String @default("")
@@ -252,6 +256,8 @@ model BlogSettings {
 }
 
 model PortfolioProject {
+  slugHistory String[] @default([])
+  @@index([slugHistory], type: Gin)
   id String @id @default(cuid())
   contentMode String @default("LEGACY")
   publishedRevisionId String?

@@ -1,17 +1,17 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getPublishedPage } from '@/lib/published-content/queries';
+import { getPublishedPageForNavigation } from '@/lib/published-content/navigation';
 import { buildMetadata,pageSchema } from '@/lib/seo';
 import StructuredData from '@/components/seo/StructuredData';
 import PublishedHtml from '@/components/solutions/published/PublishedHtml';
 
 export const revalidate = 3600;
 export async function generateStaticParams() { return []; }
-const published = (slug: string) => getPublishedPage('portfolio', slug);
+const published = (slug: string) => getPublishedPageForNavigation('portfolio', slug);
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const result=await published((await params).slug);if(!result)return {title:'Project not found',robots:{index:false,follow:false}};
  const m=result.document.metadata,path=`/portfolio/${result.slug}`;
- const base=buildMetadata({title:m.seoTitle,description:m.metaDescription,path,image:m.socialImage||m.coverImage});
+ const base=buildMetadata({title:m.seoTitle,description:m.metaDescription,path,image:m.socialImage||m.coverImage,noIndex:result.noIndex});
  // The CMS SEO title is exact; do not append Najhum a second time.
  return {...base,title:{absolute:m.seoTitle},openGraph:{...base.openGraph,title:m.seoTitle,images:m.socialImage?[{url:new URL(m.socialImage,process.env.NEXT_PUBLIC_APP_URL||'https://najhumgroup.com').href,width:1200,height:630,alt:m.socialImageAlt||m.title}]:base.openGraph?.images},twitter:{...base.twitter,title:m.seoTitle}};
 }

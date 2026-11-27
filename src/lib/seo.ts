@@ -17,7 +17,7 @@ export function buildMetadata({title,description,path,keywords=[],image,noIndex=
   const url=absoluteSiteUrl(path); const imageUrl=image?absoluteSiteUrl(image):siteConfig.ogImage;
   return { title:cleanTitle,description:summary,keywords:[...new Set(["Najhum",...keywords])],alternates:{canonical:url},
     robots:{index:!noIndex,follow:!noIndex,googleBot:{index:!noIndex,follow:!noIndex,"max-image-preview":"large","max-snippet":-1,"max-video-preview":-1}},
-    openGraph:{type:"website",locale:"en_GB",siteName:siteConfig.name,url,title:`${cleanTitle} | Najhum`,description:summary,images:[{url:imageUrl,alt:cleanTitle,type:"image/png",...(!image?{width:1200,height:630}:{})}]},
+    openGraph:{type:"website",locale:"en_GB",siteName:siteConfig.name,url,title:`${cleanTitle} | Najhum`,description:summary,images:[{url:imageUrl,alt:cleanTitle,...(!image?{type:"image/png",width:1200,height:630}:{})}]},
     twitter:{card:"summary_large_image",title:`${cleanTitle} | Najhum`,description:summary,images:[imageUrl]},
   };
 }
@@ -29,3 +29,9 @@ export function pageSchema(seo:PageSeo,sections:{id:string;name:string}[]=[],mai
   return {"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":`${url}#webpage`,url,name:seo.title,description:seoDescription(seo.description),inLanguage:"en-GB",isPartOf:{"@id":`${siteConfig.url}/#website`},publisher:{"@id":`${siteConfig.url}/#organisation`},...(sections.length?{hasPart:sections.map(section=>({"@type":"WebPageElement","@id":`${url}#${section.id}`,name:section.name,url:`${url}#${section.id}`}))}:{}),...(mainEntity?{mainEntity:{...mainEntity,url}}:{}),...(seo.path==='/privacy-policy'||seo.path==='/terms-and-conditions'?{datePublished:"2025-11-29"}:{})},{"@type":"BreadcrumbList",itemListElement:breadcrumbs.map((crumb,index)=>({"@type":"ListItem",position:index+1,name:crumb.name,item:crumb.item}))}]};
 }
 export const organisationSchema={"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":`${siteConfig.url}/#organisation`,name:siteConfig.name,url:siteConfig.url,logo:absoluteSiteUrl('/logo/logo.png'),email:siteConfig.contact.email,telephone:siteConfig.contact.phone,address:{"@type":"PostalAddress",streetAddress:"in5 Innovation Centre, Dubai Design District",addressLocality:"Dubai",addressCountry:"AE"},sameAs:Object.values(siteConfig.links)},{"@type":"WebSite","@id":`${siteConfig.url}/#website`,name:siteConfig.name,url:siteConfig.url,inLanguage:"en-GB",publisher:{"@id":`${siteConfig.url}/#organisation`}}]};
+
+/** Search/filter views stay out of the index; ordinary pagination keeps its own URL. */
+export function listingSeo(path: string, params: {page?: string}, filtered: boolean) {
+  const page = Math.max(1, Math.min(10000, Number.parseInt(params.page || '1') || 1));
+  return {path: !filtered && page > 1 ? `${path}?page=${page}` : path, noIndex: filtered};
+}

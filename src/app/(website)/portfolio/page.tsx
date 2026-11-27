@@ -4,10 +4,10 @@ import { prisma } from '@/lib/db/prisma';
 import { getPortfolioSettings, publishedProjects } from '@/lib/portfolio/server';
 import { projectSchema, settingsSchema, platformLabels } from '@/lib/portfolio/schema';
 import { ProjectCard } from '@/components/portfolio/PortfolioView';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, listingSeo } from '@/lib/seo';
 import '@/components/portfolio/portfolio.css';
 export const dynamic='force-dynamic';
-export async function generateMetadata(){let settings=settingsSchema.parse({});try{settings=await getPortfolioSettings();}catch{}return buildMetadata({title:settings.seoTitle,description:settings.seoDescription,path:'/portfolio',image:settings.ogImage,noIndex:settings.noIndex});}
+export async function generateMetadata({searchParams}:{searchParams:Promise<{q?:string;platform?:string;industry?:string;page?:string}>}){const params=await searchParams;const listing=listingSeo('/portfolio',params,!!(params.q?.trim()||params.platform||params.industry));let settings=settingsSchema.parse({});try{settings=await getPortfolioSettings();}catch{}return buildMetadata({title:settings.seoTitle,description:settings.seoDescription,...listing,image:settings.ogImage,noIndex:settings.noIndex||listing.noIndex});}
 export default async function PortfolioPage({searchParams}:{searchParams:Promise<{q?:string;platform?:string;industry?:string;page?:string}>}){
  const params=await searchParams,q=(params.q||'').slice(0,120),platform=Object.hasOwn(platformLabels,params.platform||'')?params.platform!:'',industry=(params.industry||'').slice(0,100),page=Math.max(1,Math.min(10000,Number.parseInt(params.page||'1')||1));
  let settings=settingsSchema.parse({}),projects:ReturnType<typeof projectSchema.parse>[]=[],total=0,industries:string[]=[],counts:Record<string,number>={},unavailable=false;

@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import {getPublishedPage} from '@/lib/published-content/queries';
+import {getPublishedPageForNavigation} from '@/lib/published-content/navigation';
 import { buildMetadata,pageSchema } from '@/lib/seo';
 import StructuredData from '@/components/seo/StructuredData';
 import PublishedHtml from '@/components/solutions/published/PublishedHtml';
 export const revalidate=3600;
 export async function generateStaticParams(){return [];}
-const published=(slug:string)=>getPublishedPage('solutions',slug);
+const published=(slug:string)=>getPublishedPageForNavigation('solutions',slug);
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
  const result=await published((await params).slug);if(!result)return {title:'Solution not found',robots:{index:false,follow:false}};
  const m=result.document.metadata,path=`/solutions/${result.slug}`;

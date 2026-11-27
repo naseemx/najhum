@@ -1,6 +1,6 @@
 import {beforeEach,it,expect,vi} from 'vitest';
-const mocks=vi.hoisted(()=>({product:vi.fn(),solution:vi.fn(),productRevision:vi.fn(),solutionRevision:vi.fn(),wrappers:[] as {key:string[];tags:string[]}[]}));
-vi.mock('@/lib/db/prisma',()=>({prisma:{product:{findFirst:mocks.product},solution:{findFirst:mocks.solution},productRevision:{findFirst:mocks.productRevision},solutionRevision:{findFirst:mocks.solutionRevision}}}));
+const mocks=vi.hoisted(()=>({product:vi.fn(),solution:vi.fn(),productRevision:vi.fn(),solutionRevision:vi.fn(),portfolio:vi.fn(),portfolioRevision:vi.fn(),wrappers:[] as {key:string[];tags:string[]}[]}));
+vi.mock('@/lib/db/prisma',()=>({prisma:{portfolioProject:{findFirst:mocks.portfolio},portfolioRevision:{findFirst:mocks.portfolioRevision},product:{findFirst:mocks.product},solution:{findFirst:mocks.solution},productRevision:{findFirst:mocks.productRevision},solutionRevision:{findFirst:mocks.solutionRevision}}}));
 vi.mock('next/cache',()=>({unstable_cache:(fn:unknown,key:string[],options:{tags:string[]})=>{mocks.wrappers.push({key,tags:options.tags});return fn;}}));
 import {getPublishedPage} from './queries';
 beforeEach(()=>vi.clearAllMocks());
@@ -31,4 +31,10 @@ it.each(['products','solutions'] as const)('keeps a published unlisted %s page a
  pointer.mockResolvedValue({id:'unlisted',slug:'share-only',publishedRevisionId:'live',isListed:false});revision.mockResolvedValue({document:{html:'shareable'}});
  expect(await getPublishedPage(kind,'share-only')).toMatchObject({isListed:false,revisionId:'live',document:{html:'shareable'}});
  expect(pointer.mock.calls[0][0].where).not.toHaveProperty('isListed');
+});
+
+it('preserves portfolio indexing preferences alongside the published document',async()=>{
+ mocks.portfolio.mockResolvedValue({id:'project',slug:'campus',publishedRevisionId:'live',noIndex:true});
+ mocks.portfolioRevision.mockResolvedValue({document:{html:'existing copy'}});
+ expect(await getPublishedPage('portfolio','campus')).toMatchObject({noIndex:true,document:{html:'existing copy'}});
 });

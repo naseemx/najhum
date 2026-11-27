@@ -5,7 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
 import { getBlogSettings, publicBlogWhere } from '@/lib/blog/server';
 import { blogSettingsSchema } from '@/lib/blog/schema';
-import { absoluteSiteUrl } from '@/lib/seo';
+import { absoluteSiteUrl, listingSeo } from '@/lib/seo';
 import { blogMetadata } from '@/lib/blog/metadata';
 import StructuredData from '@/components/seo/StructuredData';
 import { PostCard } from '@/components/blog/BlogArticle';
@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: Props) {
     const params = await searchParams;
     try {
         const s = await getBlogSettings();
-        return blogMetadata({ title: s.seoTitle, description: s.seoDescription, path: '/blogs', image: s.ogImage, noIndex: s.noIndex || !!(params.q || params.category || params.page) });
+        return blogMetadata({ title: s.seoTitle, description: s.seoDescription, ...listingSeo('/blogs', params, !!(params.q?.trim() || params.category)), image: s.ogImage, noIndex: s.noIndex || !!(params.q?.trim() || params.category) });
     }
     catch {
         return blogMetadata({ title: 'Journal | Najhum', description: 'Perspectives from Najhum Technologies.', path: '/blogs', noIndex: true });

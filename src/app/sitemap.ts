@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = routes.map(route => ({ url: `${siteConfig.url}${route}`, changeFrequency: "monthly", priority: route === "" ? 1 : .8 }));
   const [solutions, products, blogs, blogSettings, projects, portfolioSettings] = await Promise.allSettled([
     sitemapSection('solutions', () => prisma.solution.findMany({ where: { isListed: true, isDraft: false, contentMode: 'HTML', publishedRevisionId: { not: null } }, select: { slug: true, updatedAt: true } })),
-    sitemapSection('products', () => prisma.product.findMany({ where: { isListed: true, isDraft: false }, select: { id: true, slug: true, updatedAt: true } })),
+    sitemapSection('products', () => prisma.product.findMany({ where: { isListed: true, isDraft: false, contentMode: 'HTML', publishedRevisionId: { not: null } }, select: { id: true, slug: true, updatedAt: true } })),
     sitemapSection('blogs', () => prisma.blogPost.findMany({ where: { isDraft: false, noIndex: false, publishedAt: { not: null } }, select: { slug: true, updatedAt: true } })),
     sitemapSection('blog-settings', () => prisma.blogSettings.findUnique({ where: { id: "main" }, select: { noIndex: true } })),
     sitemapSection('portfolio', () => prisma.portfolioProject.findMany({ where: { isDraft: false, noIndex: false, publishedAt: { not: null }, contentMode: "HTML", publishedRevisionId: { not: null } }, select: { slug: true, updatedAt: true } })),

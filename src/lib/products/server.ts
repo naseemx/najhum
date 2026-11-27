@@ -1,3 +1,4 @@
+import {publishedSlugHistory} from '@/lib/published-content/slug-history';
 import {parseDocument} from 'htmlparser2';
 import {findAll} from 'domutils';
 import type {Element} from 'domhandler';
@@ -79,7 +80,7 @@ export async function publishProductImport(id:string,revisionId:string){
   if(await tx.product.count({where:{id:{in:relatedIds},isDraft:false,contentMode:'HTML',publishedRevisionId:{not:null}}})!==relatedIds.length)throw apiErrors.badRequest('Related products must be published and visible.');
   const obsolete=await tx.productRevision.findMany({where:{productId:id,id:{not:revision.id}}});
   const platforms=options.filter(o=>o.group.slug==='platform'&&['iotrics','evoltics','cropifai'].includes(o.slug)).map(o=>o.slug);
-  await tx.product.update({where:{id},data:{name:m.title,slug:m.slug,description:m.menuDescription,modelCode:m.modelCode||'',imageUrl:m.coverImage||null,brochureUrl:m.brochureUrl||null,seoTitle:m.seoTitle,seoDescription:m.metaDescription,socialImage:m.socialImage||'',socialImageAlt:m.socialImageAlt||'',features:m.highlights||[],details:{model:m.modelCode||''},platforms,contentMode:'HTML',publishedRevisionId:revision.id,isDraft:false}});
+  await tx.product.update({where:{id},data:{name:m.title,slug:m.slug,slugHistory:publishedSlugHistory(product,m.slug),description:m.menuDescription,modelCode:m.modelCode||'',imageUrl:m.coverImage||null,brochureUrl:m.brochureUrl||null,seoTitle:m.seoTitle,seoDescription:m.metaDescription,socialImage:m.socialImage||'',socialImageAlt:m.socialImageAlt||'',features:m.highlights||[],details:{model:m.modelCode||''},platforms,contentMode:'HTML',publishedRevisionId:revision.id,isDraft:false}});
   await tx.productCategoryAssignment.deleteMany({where:{productId:id}});
   await tx.productFilterAssignment.deleteMany({where:{productId:id}});
   await tx.relatedProduct.deleteMany({where:{sourceId:id}});
@@ -87,10 +88,10 @@ export async function publishProductImport(id:string,revisionId:string){
   if(optionIds.length)await tx.productFilterAssignment.createMany({data:optionIds.map(optionId=>({productId:id,optionId}))});
   if(relatedIds.length)await tx.relatedProduct.createMany({data:relatedIds.map((targetId,position)=>({sourceId:id,targetId,position}))});
   await tx.productRevision.deleteMany({where:{productId:id,id:{not:revision.id}}});
-  return {slug:m.slug,oldSlug:product.slug||product.id,obsolete:obsolete.map(d=>d.document as unknown as ImportedDocument)};
+  return {slug:m.slug,oldSlug:product.slug||product.id,slugHistory:publishedSlugHistory(product,m.slug),obsolete:obsolete.map(d=>d.document as unknown as ImportedDocument)};
  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
  await cleanUnusedImportAssets(result.obsolete).catch(error=>console.error('Product upload cleanup failed',error));
- return {slug:result.slug,oldSlug:result.oldSlug};
+ return {slug:result.slug,oldSlug:result.oldSlug,slugHistory:result.slugHistory};
 }
 export async function getProductImportSession(id:string){
  const product=await prisma.product.findUnique({where:{id},include:{revisions:{orderBy:{number:'desc'},take:1}}});

@@ -1,3 +1,4 @@
+import {publishedSlugHistory} from '@/lib/published-content/slug-history';
 import { describeAssets } from '@/lib/solution-import/asset-edits';
 import { cleanUnusedImportAssets } from '@/lib/solution-import/storage-cleanup';
 import { Prisma } from '@prisma/client';
@@ -31,12 +32,12 @@ export async function publishPortfolioImport(id:string,revisionId:string) {
     const latest=await tx.portfolioRevision.findFirst({where:{projectId:id},orderBy:{number:'desc'}});
     if(latest?.id!==revision.id)throw apiErrors.conflict('The draft changed. Reload and preview the latest draft.');
     const obsolete=await tx.portfolioRevision.findMany({where:{projectId:id,id:{not:revision.id}}});
-    await tx.portfolioProject.update({where:{id},data:{title:m.title,slug:m.slug,seoTitle:m.seoTitle,seoDescription:m.metaDescription,summary:m.menuDescription,coverImage:m.coverImage||'',ogImage:m.socialImage||'',coverAlt:m.socialImageAlt,clientName:m.clientName||'',industry:m.industry||'',location:m.location||'',year:m.year||'',platforms:m.platforms,publishedAt:new Date(),contentMode:'HTML',publishedRevisionId:revision.id,isDraft:false}});
+    await tx.portfolioProject.update({where:{id},data:{title:m.title,slug:m.slug,slugHistory:publishedSlugHistory(solution,m.slug),seoTitle:m.seoTitle,seoDescription:m.metaDescription,summary:m.menuDescription,coverImage:m.coverImage||'',ogImage:m.socialImage||'',coverAlt:m.socialImageAlt,clientName:m.clientName||'',industry:m.industry||'',location:m.location||'',year:m.year||'',platforms:m.platforms,publishedAt:new Date(),contentMode:'HTML',publishedRevisionId:revision.id,isDraft:false}});
     await tx.portfolioRevision.deleteMany({where:{projectId:id,id:{not:revision.id}}});
-    return {slug:m.slug,oldSlug:solution.slug,obsolete:obsolete.map(row=>row.document as unknown as ImportedDocument)};
+    return {slug:m.slug,oldSlug:solution.slug,slugHistory:publishedSlugHistory(solution,m.slug),obsolete:obsolete.map(row=>row.document as unknown as ImportedDocument)};
   },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
   await cleanUnusedImportAssets(result.obsolete).catch(error=>console.error('Unused solution media cleanup failed',error));
-  return {slug:result.slug,oldSlug:result.oldSlug};
+  return {slug:result.slug,oldSlug:result.oldSlug,slugHistory:result.slugHistory};
 }
 export async function getPortfolioImportSession(id:string) {
   const solution=await prisma.portfolioProject.findUnique({where:{id},include:{revisions:{orderBy:{number:'desc'},take:1,select:{id:true,number:true,createdAt:true}}}});

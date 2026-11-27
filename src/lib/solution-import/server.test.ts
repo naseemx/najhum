@@ -27,3 +27,13 @@ it('rejects publishing a draft which another administrator has replaced',async()
  m.revision.findFirst.mockResolvedValueOnce({id:'old',document:doc}).mockResolvedValueOnce({id:'new'});
  await expect(publishImport('solution','old')).rejects.toThrow('draft changed');expect(m.solution.update).not.toHaveBeenCalled();
 });
+
+it('records a published URL change without rewriting the imported document',async()=>{
+ m.solution.findUniqueOrThrow.mockResolvedValue({id:'solution',slug:'old',slugHistory:['earlier'],publishedRevisionId:'live'});
+ m.revision.findFirst.mockResolvedValue({id:'draft',document:doc});
+ const original=JSON.stringify(doc);
+ const result=await publishImport('solution','draft');
+ expect(result.slugHistory).toEqual(['earlier','old']);
+ expect(m.solution.update.mock.calls[0][0].data.slugHistory).toEqual(['earlier','old']);
+ expect(JSON.stringify(doc)).toBe(original);
+});

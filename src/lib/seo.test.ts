@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMetadata, jsonLdString, pageSchema, seoDescription } from "./seo";
+import { buildMetadata, jsonLdString, pageSchema, seoDescription, listingSeo } from "./seo";
 import { pageSeo } from "@/content/page-seo";
 
 describe("public page SEO",()=>{
@@ -31,4 +31,16 @@ describe("public page SEO",()=>{
     const data=buildMetadata({title:'Not available',description:'No published content.',path:'/products/missing',noIndex:true});
     expect(data.robots).toMatchObject({index:false,follow:false,googleBot:{index:false,follow:false}});
   });
+});
+
+it('does not label uploaded JPEG or WebP social images as PNG',()=>{
+ const metadata=buildMetadata({title:'Existing title',description:'Existing description',path:'/products/meter',image:'/meter.webp'});
+ expect(metadata.openGraph?.images).toEqual([{url:'https://najhumgroup.com/meter.webp',alt:'Existing title'}]);
+});
+
+it('uses self-canonical pagination and keeps filtered views out of the index',()=>{
+ expect(listingSeo('/blogs',{page:'2'},false)).toEqual({path:'/blogs?page=2',noIndex:false});
+ expect(listingSeo('/portfolio',{page:'1'},false)).toEqual({path:'/portfolio',noIndex:false});
+ expect(listingSeo('/portfolio',{page:'3'},true)).toEqual({path:'/portfolio',noIndex:true});
+ expect(listingSeo('/blogs',{page:'invalid'},false)).toEqual({path:'/blogs',noIndex:false});
 });
