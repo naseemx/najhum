@@ -27,7 +27,7 @@ it('keeps CMS-authored metadata when an old dashboard override exists', () => {
 });
 
 it('filters the eligible sitemap, never adds private URLs, and keeps generated dates', () => {
-  const entries = ['/', '/about', '/products', '/contact'].map(path => ({ url: `https://najhumgroup.com${path}`, lastModified: '2026-12-01' }));
+  const entries = ['/', '/about', '/products', '/contact'].map(path => ({ url: `https://www.najhumgroup.com${path}`, lastModified: '2026-12-01' }));
   expect(applySitemapSettings(entries, {
     ...defaultSeoSettings,
     pages: {
@@ -42,11 +42,14 @@ it('still applies the homepage title and description', () => {
   const base = buildMetadata({ title: 'Original', description: 'Original description', path: '/' });
   const adjusted = applySeoSettings(base, '/', {
     ...defaultSeoSettings,
+    googleVerification: 'verification-token',
     pages: { '/': { ...emptyPage, title: 'Home title', description: 'Home description' } },
   });
   expect(adjusted).toMatchObject({
     title: { absolute: 'Home title' },
     description: 'Home description',
-    openGraph: { title: 'Home title', description: 'Home description' },
+    openGraph: { title: 'Home title', description: 'Home description', url: 'https://www.najhumgroup.com/' },
+    alternates: { canonical: 'https://www.najhumgroup.com/' },
+    verification: { google: 'verification-token' },
   });
 });

@@ -6,7 +6,7 @@ describe("public page SEO",()=>{
   it("gives every public page its own canonical and matching social URL",()=>{
     const canonicals=Object.values(pageSeo).map(page=>{
       const metadata=buildMetadata(page);
-      expect(metadata.alternates?.canonical).toBe(`https://najhumgroup.com${page.path==='/'?'/':page.path}`);
+      expect(metadata.alternates?.canonical).toBe(`https://www.najhumgroup.com${page.path==='/'?'/':page.path}`);
       expect(metadata.openGraph?.url).toBe(metadata.alternates?.canonical);
       expect(metadata.description).toBeTruthy();
       expect(metadata.keywords).toContain("Najhum");
@@ -25,7 +25,7 @@ describe("public page SEO",()=>{
   });
   it("uses real section anchors and the requested legal publication date",()=>{
     const data=pageSchema(pageSeo.privacy,[{id:'section-1',name:'Who we are'}]);
-    expect(data['@graph'][0]).toMatchObject({datePublished:'2025-11-29',hasPart:[{'@id':'https://najhumgroup.com/privacy-policy#section-1'}]});
+    expect(data['@graph'][0]).toMatchObject({datePublished:'2025-11-29',hasPart:[{'@id':'https://www.najhumgroup.com/privacy-policy#section-1'}]});
   });
   it("prevents missing or private records from being indexed",()=>{
     const data=buildMetadata({title:'Not available',description:'No published content.',path:'/products/missing',noIndex:true});
@@ -35,7 +35,7 @@ describe("public page SEO",()=>{
 
 it('does not label uploaded JPEG or WebP social images as PNG',()=>{
  const metadata=buildMetadata({title:'Existing title',description:'Existing description',path:'/products/meter',image:'/meter.webp'});
- expect(metadata.openGraph?.images).toEqual([{url:'https://najhumgroup.com/meter.webp',alt:'Existing title'}]);
+ expect(metadata.openGraph?.images).toEqual([{url:'https://www.najhumgroup.com/meter.webp',alt:'Existing title'}]);
 });
 
 it('uses self-canonical pagination and keeps filtered views out of the index',()=>{

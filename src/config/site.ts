@@ -1,9 +1,11 @@
+const url = "https://www.najhumgroup.com";
+
 export const siteConfig = {
   name: "Najhum Technologies LLC",
   shortName: "Najhum",
   description: "Next Generation Digital Excellence and Sustainable Progress",
-  url: "https://najhumgroup.com",
-  ogImage: "https://najhumgroup.com/og-image.png",
+  url,
+  ogImage: `${url}/og-image.png`,
   contact: {
     email: "info@najhumgroup.com",
     phone: "+971 55 617 7234",

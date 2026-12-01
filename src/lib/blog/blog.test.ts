@@ -46,8 +46,8 @@ it('uses authored SEO titles and accurate sharing images', async () => {
     const { blogMetadata } = await import('./metadata');
     const metadata = blogMetadata({ title: 'An exact editorial title', description: 'A concise perspective.', path: '/blogs/editorial', image: '/cover.webp', noIndex: true });
     expect(metadata.title).toEqual({ absolute: 'An exact editorial title' });
-    expect(metadata.alternates?.canonical).toBe('https://najhumgroup.com/blogs/editorial');
-    expect(metadata.openGraph?.images).toEqual([{ url: 'https://najhumgroup.com/cover.webp', alt: 'An exact editorial title' }]);
+    expect(metadata.alternates?.canonical).toBe('https://www.najhumgroup.com/blogs/editorial');
+    expect(metadata.openGraph?.images).toEqual([{ url: 'https://www.najhumgroup.com/cover.webp', alt: 'An exact editorial title' }]);
     expect(metadata.robots).toMatchObject({ index: false });
 });
 
