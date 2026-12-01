@@ -14,15 +14,15 @@ it('round trips sitemap URLs and rejects URLs outside the site or with query str
   expect(() => readSitemapSelection(xml.replace('/example', '/example?page=2'))).toThrow('canonical');
 });
 
-it('applies metadata overrides while preserving existing noindex and article metadata', () => {
+it('keeps CMS-authored metadata when an old dashboard override exists', () => {
   const base = buildMetadata({ title: 'Original', description: 'Original description', path: '/blogs/example', noIndex: true });
   const adjusted = applySeoSettings({ ...base, openGraph: { ...base.openGraph, type: 'article' } }, '/blogs/example', {
     ...defaultSeoSettings,
     pages: { '/blogs/example': { ...emptyPage, title: 'New title', socialImage: '/preview.webp', socialImageAlt: 'Preview' } },
   });
   expect(adjusted).toMatchObject({
-    title: { absolute: 'New title' }, description: 'Original description', robots: { index: false },
-    openGraph: { type: 'article', title: 'New title', images: [{ url: 'https://najhumgroup.com/preview.webp', alt: 'Preview' }] },
+    title: 'Original', description: 'Original description', robots: { index: false },
+    openGraph: { type: 'article', title: 'Original | Najhum' },
   });
 });
 
@@ -31,9 +31,22 @@ it('filters the eligible sitemap, never adds private URLs, and keeps generated d
   expect(applySitemapSettings(entries, {
     ...defaultSeoSettings,
     pages: {
-      '/about': { ...emptyPage, noIndex: true },
-      '/products': { ...emptyPage, canonicalPath: '/solutions' },
+      '/': { ...emptyPage, excludeFromSitemap: true },
+      '/products': { ...emptyPage, noIndex: true },
     },
     sitemapPaths: ['/', '/about', '/products', '/admin'],
-  })).toEqual([entries[0]]);
+  })).toEqual([entries[1], entries[2]]);
+});
+
+it('still applies the homepage title and description', () => {
+  const base = buildMetadata({ title: 'Original', description: 'Original description', path: '/' });
+  const adjusted = applySeoSettings(base, '/', {
+    ...defaultSeoSettings,
+    pages: { '/': { ...emptyPage, title: 'Home title', description: 'Home description' } },
+  });
+  expect(adjusted).toMatchObject({
+    title: { absolute: 'Home title' },
+    description: 'Home description',
+    openGraph: { title: 'Home title', description: 'Home description' },
+  });
 });

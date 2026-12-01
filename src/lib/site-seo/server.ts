@@ -19,10 +19,9 @@ export const getSeoSettings = cache(async (): Promise<SeoSettings> => {
 });
 
 export function applySeoSettings(metadata: Metadata, path: string, settings: SeoSettings): Metadata {
-  const pagePath = path.split('?')[0];
-  const page = settings.pages[pagePath];
-  const canonical = page?.canonicalPath && !path.includes('?')
-    ? absoluteSiteUrl(page.canonicalPath) : undefined;
+  // Content editors own the metadata for their pages.
+  const page = path === '/' ? settings.pages['/'] : undefined;
+  const canonical = page?.canonicalPath ? absoluteSiteUrl(page.canonicalPath) : undefined;
   const socialTitle = page?.socialTitle || page?.title;
   const socialDescription = page?.socialDescription || page?.description;
   const images = metadata.openGraph?.images;
@@ -73,7 +72,7 @@ export function applySitemapSettings(entries: MetadataRoute.Sitemap, settings: S
   const selection = settings.sitemapPaths === null ? null : new Set(settings.sitemapPaths);
   return entries.filter(({ url }) => {
     const path = new URL(url).pathname;
-    const page = settings.pages[path];
+    const page = path === '/' ? settings.pages['/'] : undefined;
     return !page?.noIndex && !page?.excludeFromSitemap &&
       (!page?.canonicalPath || page.canonicalPath === path) && (selection === null || selection.has(path));
   });

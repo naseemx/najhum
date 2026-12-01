@@ -1,12 +1,32 @@
+import type { MetadataRoute } from 'next';
 import { parseDocument } from 'htmlparser2';
 import { getChildren, textContent } from 'domutils';
 import { isTag } from 'domhandler';
 import { siteConfig } from '@/config/site';
 import { seoPath } from './schema';
 
+const xmlHeader = '<?xml version="1.0" encoding="UTF-8"?>';
+const urlset = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
+function escapeXml(value: string) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+}
+
+export function sitemapPreviewXml(sitemap: MetadataRoute.Sitemap) {
+  const entries = sitemap.flatMap(({ url, lastModified, changeFrequency, priority }) => [
+    '  <url>',
+    `    <loc>${escapeXml(url)}</loc>`,
+    ...(lastModified ? [`    <lastmod>${escapeXml(lastModified instanceof Date ? lastModified.toISOString() : lastModified)}</lastmod>`] : []),
+    ...(changeFrequency ? [`    <changefreq>${changeFrequency}</changefreq>`] : []),
+    ...(priority === undefined ? [] : [`    <priority>${priority}</priority>`]),
+    '  </url>',
+  ]);
+  return [xmlHeader, urlset, ...entries, '</urlset>'].join('\n');
+}
+
 export function sitemapSelectionXml(paths: string[]) {
-  const entries = paths.map(path => `  <url><loc>${siteConfig.url}${path === '/' ? '' : path}</loc></url>`);
-  return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>'].join('\n');
+  return sitemapPreviewXml(paths.map(path => ({ url: `${siteConfig.url}${path === '/' ? '' : path}` })));
 }
 
 export function readSitemapSelection(xml: string) {
