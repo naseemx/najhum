@@ -61,11 +61,13 @@
 .solutionText > span { font-size: 12px; line-height: 1.45; color: #5b6473; }
 
 .solutionRow:focus-visible .solutionIcon { background: var(--menu-blue); color: white; }
+.solutionRow:focus-visible .solutionIcon img { filter: brightness(0) invert(1); }
 .solutionRow:focus-visible .solutionText strong { color: #0f5fb0; }
 
 @media (hover: hover) {
   .solutionRow:hover { background: #f5f8fc; }
   .solutionRow:hover .solutionIcon { background: var(--menu-blue); color: white; }
+  .solutionRow:hover .solutionIcon img { filter: brightness(0) invert(1); }
   .solutionRow:hover .solutionText strong { color: #0f5fb0; }
   .solutionRow:hover .rowArrow { opacity: 1; transform: translateX(0); }
 }
