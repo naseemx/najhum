@@ -1,50 +1,88 @@
-import {cache} from 'react';
-import {unstable_cache} from 'next/cache';
-import {prisma} from '@/lib/db/prisma';
-import type {ImportedDocument} from '@/lib/solution-import/types';
-import {PUBLISHED_PAGE_TTL,publishedPageTag,type PublishedKind} from './constants';
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/db/prisma';
+import type { ImportMetadata } from '@/lib/solution-import/types';
+import { PUBLISHED_PAGE_TTL, publishedPageTag, type PublishedKind } from './constants';
 
-const visible={isDraft:false,contentMode:'HTML',publishedRevisionId:{not:null}} as const;
-const pointer={id:true,slug:true,publishedRevisionId:true,isListed:true} as const;
-async function readProduct(slug:string){
- const product=await prisma.product.findFirst({where:{...visible,OR:[{slug},{id:slug}]},select:pointer});
- if(!product?.publishedRevisionId)return null;
- const revision=await prisma.productRevision.findFirst({where:{id:product.publishedRevisionId,productId:product.id},select:{document:true}});
- return revision?{id:product.id,slug:product.slug||product.id,isListed:product.isListed,noIndex:!product.isListed,revisionId:product.publishedRevisionId,document:revision.document as unknown as ImportedDocument}:null;
-}
-async function readSolution(slug:string){
- const solution=await prisma.solution.findFirst({where:{...visible,slug},select:pointer});
- if(!solution?.publishedRevisionId)return null;
- const revision=await prisma.solutionRevision.findFirst({where:{id:solution.publishedRevisionId,solutionId:solution.id},select:{document:true}});
- return revision?{id:solution.id,slug:solution.slug,isListed:solution.isListed,noIndex:!solution.isListed,revisionId:solution.publishedRevisionId,document:revision.document as unknown as ImportedDocument}:null;
-}
-async function readPortfolio(slug: string) {
- const project = await prisma.portfolioProject.findFirst({
-  where: {...visible, slug},
-  select: {id:true, slug:true, publishedRevisionId:true, noIndex:true},
- });
- if (!project?.publishedRevisionId) return null;
- const revision = await prisma.portfolioRevision.findFirst({
-  where: {id:project.publishedRevisionId, projectId:project.id},
-  select: {document:true},
- });
- return revision ? {
-  id:project.id,
-  slug:project.slug,
-  isListed:true,
-  noIndex:project.noIndex,
-  revisionId:project.publishedRevisionId,
-  document:revision.document as unknown as ImportedDocument,
- } : null;
+export type PublishedDocument = {
+  html: string;
+  metadata: ImportMetadata;
+  hasCss: boolean;
+  scriptCount: number;
+};
+
+type PublishedPage = {
+  id: string;
+  slug: string;
+  isListed: boolean;
+  noIndex: boolean;
+  revisionId: string;
+  document: PublishedDocument;
+};
+
+type PublishedAssets = { slug: string; css: string | null; scripts: string[] | null };
+
+const revisionJoins = {
+  products: Prisma.sql`FROM "public"."Product" p JOIN "public"."ProductRevision" r ON r."productId" = p."id"`,
+  solutions: Prisma.sql`FROM "public"."Solution" p JOIN "public"."SolutionRevision" r ON r."solutionId" = p."id"`,
+  portfolio: Prisma.sql`FROM "public"."PortfolioProject" p JOIN "public"."PortfolioRevision" r ON r."projectId" = p."id"`,
+};
+
+function currentPublication(kind: PublishedKind, address: string) {
+  const match = kind === 'products'
+    ? Prisma.sql`(p."slug" = ${address} OR p."id" = ${address})`
+    : Prisma.sql`p."slug" = ${address}`;
+  return Prisma.sql`
+    ${revisionJoins[kind]}
+    WHERE ${match} AND NOT p."isDraft" AND p."contentMode" = 'HTML'
+      AND r."id" = p."publishedRevisionId"
+  `;
 }
 
-const readers = {products:readProduct, solutions:readSolution, portfolio:readPortfolio};
+async function readPage(kind: PublishedKind, address: string) {
+  const visibility = kind === 'portfolio'
+    ? Prisma.sql`true AS "isListed", p."noIndex"`
+    : Prisma.sql`p."isListed", NOT p."isListed" AS "noIndex"`;
+  const [page] = await prisma.$queryRaw<PublishedPage[]>`
+    SELECT p."id", COALESCE(NULLIF(p."slug", ''), p."id") AS "slug", r."id" AS "revisionId",
+      ${visibility},
+      jsonb_build_object(
+        'html', r."document"->'html',
+        'metadata', r."document"->'metadata',
+        'hasCss', COALESCE(r."document"->>'css', '') <> '',
+        'scriptCount', CASE WHEN jsonb_typeof(r."document"->'scripts') = 'array'
+          THEN jsonb_array_length(r."document"->'scripts') ELSE 0 END
+      ) AS "document"
+    ${currentPublication(kind, address)}
+    ORDER BY (p."slug" = ${address}) DESC NULLS LAST
+    LIMIT 1
+  `;
+  return page ?? null;
+}
 
-// Each address has its own tag. Metadata and rendering share the same read.
-export const getPublishedPage = cache(async (kind: PublishedKind, slug: string) => {
- if (slug.length > 100) return null;
- return unstable_cache(readers[kind], ['public-document-v4', kind], {
-  tags:[publishedPageTag(kind, slug)],
-  revalidate:PUBLISHED_PAGE_TTL,
- })(slug);
+async function readAssets(kind: PublishedKind, address: string, revision: string) {
+  const [assets] = await prisma.$queryRaw<PublishedAssets[]>`
+    SELECT COALESCE(NULLIF(p."slug", ''), p."id") AS "slug",
+      r."document"->>'css' AS "css", r."document"->'scripts' AS "scripts"
+    ${currentPublication(kind, address)} AND r."id" = ${revision}
+    LIMIT 1
+  `;
+  return assets ?? null;
+}
+
+function publicationCache(kind: PublishedKind, address: string) {
+  return { tags: [publishedPageTag(kind, address)], revalidate: PUBLISHED_PAGE_TTL };
+}
+
+// Metadata and page rendering share the same projected read within the request.
+export const getPublishedPage = cache(async (kind: PublishedKind, address: string) => {
+  if (address.length > 100) return null;
+  return unstable_cache(readPage, ['public-page-projection-v1'], publicationCache(kind, address))(kind, address);
 });
+
+// CSS and all scripts for one revision share a cache entry, avoiding a read per file.
+export async function getPublishedAssets(kind: PublishedKind, address: string, revision: string) {
+  if (address.length > 100 || revision.length > 100) return null;
+  return unstable_cache(readAssets, ['public-assets-projection-v1'], publicationCache(kind, address))(kind, address, revision);
+}

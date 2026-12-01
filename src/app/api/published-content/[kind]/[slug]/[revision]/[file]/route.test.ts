@@ -1,9 +1,9 @@
 import {beforeEach,it,expect,vi} from 'vitest';
 const get=vi.hoisted(()=>vi.fn());
-vi.mock('@/lib/published-content/queries',()=>({getPublishedPage:get}));
+vi.mock('@/lib/published-content/queries',()=>({getPublishedAssets:get}));
 import {GET} from './route';
 const request=(file:string,revision='live',kind='products')=>GET(new Request('https://example.test/asset'),{params:Promise.resolve({kind,slug:'meter',revision,file})});
-beforeEach(()=>{get.mockReset();get.mockResolvedValue({revisionId:'live',document:{css:'.meter{color:blue}',scripts:['window.example=1;','window.example+=1;']}});});
+beforeEach(()=>{get.mockReset();get.mockImplementation(async (_kind,_slug,revision)=>revision==='live'?{slug:'meter',css:'.meter{color:blue}',scripts:['window.example=1;','window.example+=1;']}:null);});
 it('serves original CSS and JavaScript independently with versioned cacheable URLs',async()=>{
  const css=await request('page.css');expect(await css.text()).toBe('.meter{color:blue}');expect(css.headers.get('Content-Type')).toContain('text/css');expect(css.headers.get('Cache-Control')).toContain('s-maxage=300');
  const js=await request('script-1.js');expect(await js.text()).toBe('window.example+=1;');expect(js.headers.get('Content-Type')).toContain('application/javascript');expect(js.headers.get('X-Content-Type-Options')).toBe('nosniff');
@@ -16,11 +16,11 @@ it.each(['index.html','metadata.json','script--1.js','script-01.js','script-99.j
 it('does not provide private preview content through this endpoint',async()=>{expect((await request('page.css','live','preview')).status).toBe(404);expect(get).not.toHaveBeenCalled();});
 
 it('serves assets for a published unlisted page',async()=>{
- get.mockResolvedValue({isListed:false,revisionId:'live',document:{css:'body{}',scripts:[]}});
+ get.mockResolvedValue({slug:'meter',css:'body{}',scripts:[]});
  expect((await request('page.css')).status).toBe(200);
 });
 
 it('serves assets for the current published portfolio revision',async()=>{
  expect((await request('page.css','live','portfolio')).status).toBe(200);
- expect(get).toHaveBeenCalledWith('portfolio','meter');
+ expect(get).toHaveBeenCalledWith('portfolio','meter','live');
 });
