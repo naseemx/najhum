@@ -1,4 +1,5 @@
-import { buildMetadata, pageSchema } from "@/lib/seo";
+import { managedPageMetadata } from '@/lib/site-seo/server';
+import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
 import StructuredData from "@/components/seo/StructuredData";
@@ -19,7 +20,7 @@ import EvolticsCta from "@/components/sections/evoltics/EvolticsCta";
 import {poppins} from "@/styles/fonts";
 
 
-export const metadata = buildMetadata(pageSeo.evoltics);
+export async function generateMetadata() { return managedPageMetadata(pageSeo.evoltics); }
 
 export default function EvolticsPage() {
   return (

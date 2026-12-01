@@ -1,4 +1,5 @@
-import { buildMetadata, pageSchema } from "@/lib/seo";
+import { managedPageMetadata } from '@/lib/site-seo/server';
+import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
 import StructuredData from "@/components/seo/StructuredData";
@@ -6,7 +7,7 @@ import { formatPublicCopy } from '@/lib/public-copy';
 import { prisma } from '@/lib/db/prisma';
 import SolutionsCatalog from '@/components/sections/solutions/SolutionsCatalog';
 export const dynamic = 'force-dynamic';
-export const metadata = buildMetadata(pageSeo.solutions);
+export async function generateMetadata() { return managedPageMetadata(pageSeo.solutions); }
 
 export default async function SolutionsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const params = await searchParams;

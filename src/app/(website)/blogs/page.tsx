@@ -1,3 +1,4 @@
+import { withSiteSeo } from '@/lib/site-seo/server';
 import Link from 'next/link';
 import { Search, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/design-system/primitives/layout/Container';
@@ -21,7 +22,11 @@ export async function generateMetadata({ searchParams }: Props) {
     const params = await searchParams;
     try {
         const s = await getBlogSettings();
-        return blogMetadata({ title: s.seoTitle, description: s.seoDescription, ...listingSeo('/blogs', params, !!(params.q?.trim() || params.category)), image: s.ogImage, noIndex: s.noIndex || !!(params.q?.trim() || params.category) });
+        const listing = listingSeo('/blogs', params, !!(params.q?.trim() || params.category));
+        return withSiteSeo(blogMetadata({
+            title: s.seoTitle, description: s.seoDescription, ...listing,
+            image: s.ogImage, noIndex: s.noIndex || listing.noIndex,
+        }), listing.path);
     }
     catch {
         return blogMetadata({ title: 'Journal | Najhum', description: 'Perspectives from Najhum Technologies.', path: '/blogs', noIndex: true });

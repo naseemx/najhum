@@ -1,3 +1,4 @@
+import { withSiteSeo } from '@/lib/site-seo/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db/prisma';
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!post)
         notFound();
     const metadata = blogMetadata({ title: post.seoTitle || `${post.title} | Najhum`, description: post.seoDescription || post.excerpt, path: `/blogs/${post.slug}`, keywords: post.tags, image: post.ogImage || post.coverImage, noIndex: post.noIndex });
-    return { ...metadata, openGraph: { ...metadata.openGraph, type: 'article', publishedTime: post.publishedAt!.toISOString(), modifiedTime: post.updatedAt.toISOString(), authors: [post.author], section: post.category, tags: post.tags } };
+    return withSiteSeo({ ...metadata, openGraph: { ...metadata.openGraph, type: 'article', publishedTime: post.publishedAt!.toISOString(), modifiedTime: post.updatedAt.toISOString(), authors: [post.author], section: post.category, tags: post.tags } }, `/blogs/${post.slug}`);
 }
 export default async function ArticlePage({ params }: Props) {
     const post = await getPublishedPost((await params).slug);

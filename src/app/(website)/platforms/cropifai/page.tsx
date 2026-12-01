@@ -1,4 +1,5 @@
-import {buildMetadata,pageSchema} from '@/lib/seo';
+import { managedPageMetadata } from '@/lib/site-seo/server';
+import { pageSchema } from '@/lib/seo';
 import {pageSeo} from '@/content/page-seo';
 import {pageSections} from '@/content/page-sections';
 import StructuredData from '@/components/seo/StructuredData';
@@ -20,7 +21,7 @@ import Rollout from '@/components/sections/cropifai/redesign/Rollout';
 import Questions from '@/components/sections/cropifai/redesign/Questions';
 import Contact from '@/components/sections/cropifai/redesign/Contact';
 
-export const metadata=buildMetadata(pageSeo.cropifai);
+export async function generateMetadata() { return managedPageMetadata(pageSeo.cropifai); }
 export default function CropifaiPage(){
  return <>
   <StructuredData data={pageSchema(pageSeo.cropifai,pageSections.cropifai,{'@type':'SoftwareApplication',name:'cropifAI',applicationCategory:'BusinessApplication',operatingSystem:'Web',url:pageSeo.cropifai.path,provider:{'@type':'Organization',name:'Najhum Technologies LLC'}})} />

@@ -1,4 +1,5 @@
-import { buildMetadata, pageSchema } from "@/lib/seo";
+import { managedPageMetadata } from '@/lib/site-seo/server';
+import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
 import StructuredData from "@/components/seo/StructuredData";
@@ -13,7 +14,7 @@ import Partners from "@/components/sections/home/Partners";
 import Faq from "@/components/sections/home/Faq";
 import Cta from "@/components/sections/home/Cta";
 
-export const metadata = buildMetadata(pageSeo.home);
+export async function generateMetadata() { return managedPageMetadata(pageSeo.home); }
 
 export default function Home() {
   return (

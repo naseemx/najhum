@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Layers, Plus, X, Package, Users, BookOpen, BriefcaseBusiness } from "lucide-react";
+import { LayoutDashboard, Layers, Plus, X, Package, Users, BookOpen, BriefcaseBusiness, SearchCheck } from "lucide-react";
 import { LogoutButton } from "@/components/admin/auth/LogoutButton";
 
 export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
@@ -13,6 +13,7 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
     { name: "Journal / Blogs", href: "/admin/blogs", icon: BookOpen, active: pathname.startsWith("/admin/blogs") },
     { name: "Portfolio", href: "/admin/portfolio", icon: BriefcaseBusiness, active: pathname.startsWith("/admin/portfolio") },
     { name: "Products", href: "/admin/products", icon: Package, active: pathname.startsWith("/admin/products") },
+    { name: "SEO", href: "/admin/seo", icon: SearchCheck, active: pathname === "/admin/seo" },
     { name: "Customers / Leads", href: "/admin/customers", icon: Users, active: pathname.startsWith("/admin/customers") },
   ];
   return (

@@ -323,3 +323,8 @@ model PortfolioSettings {
   ogImage String @default("")
   noIndex Boolean @default(false)
 }
+
+model SeoSettings {
+  id    String @id
+  value Json
+}

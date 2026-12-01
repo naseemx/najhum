@@ -1,4 +1,5 @@
-import { buildMetadata, pageSchema } from "@/lib/seo";
+import { managedPageMetadata } from '@/lib/site-seo/server';
+import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
 import StructuredData from "@/components/seo/StructuredData";
@@ -16,7 +17,7 @@ import PlatformProductsServer from "@/components/shared/PlatformProductsServer";
 import PlatformSolutionsServer from "@/components/shared/PlatformSolutionsServer";
 
 
-export const metadata = buildMetadata(pageSeo.iotrics);
+export async function generateMetadata() { return managedPageMetadata(pageSeo.iotrics); }
 
 export default function IotricsPage() {
   return (
