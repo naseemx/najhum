@@ -2,7 +2,7 @@ import { prisma } from '@/lib/db/prisma';
 import Link from 'next/link';
 import { ArrowUpRight, ArrowRight, Layers, Package, Users, FilePenLine, Plus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import RecentSolutions from '@/components/admin/dashboard/RecentSolutions';
-import type { ImportedDocument } from '@/lib/solution-import/types';
+import type { ImportMetadata } from '@/lib/solution-import/types';
 import styles from './Dashboard.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -13,17 +13,53 @@ async function read<T>(label:string, query:()=>PromiseLike<T>):Promise<T|null> {
 }
 const date=(value:Date)=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Calcutta'}).format(value);
 
+type DashboardSolution = {
+ id: string;
+ title: string;
+ slug: string;
+ isDraft: boolean;
+ updatedAt: Date;
+ publishedRevisionId: string | null;
+ platforms: string[];
+ seoTitle: string | null;
+ metaDescription: string | null;
+ socialImage: string | null;
+ latestRevisionId: string | null;
+ latestMetadata: Pick<ImportMetadata, 'title' | 'seoTitle' | 'metaDescription' | 'socialImage' | 'platforms'> | null;
+};
+
+function readDashboardSolutions() {
+ return prisma.$queryRaw<DashboardSolution[]>`
+  SELECT
+   s."id", s."title", s."slug", s."isDraft", s."updatedAt", s."publishedRevisionId", s."platforms",
+   s."seoTitle", s."metaDescription", s."socialImage", draft."id" AS "latestRevisionId",
+   CASE WHEN draft."id" IS NOT NULL THEN jsonb_build_object(
+    'title', draft."document" #> '{metadata,title}',
+    'seoTitle', draft."document" #> '{metadata,seoTitle}',
+    'metaDescription', draft."document" #> '{metadata,metaDescription}',
+    'socialImage', draft."document" #> '{metadata,socialImage}',
+    'platforms', draft."document" #> '{metadata,platforms}'
+   ) END AS "latestMetadata"
+  FROM "public"."Solution" s
+  LEFT JOIN LATERAL (
+   SELECT "id", "document" FROM "public"."SolutionRevision"
+   WHERE "solutionId" = s."id" ORDER BY "number" DESC LIMIT 1
+  ) draft ON true
+  ORDER BY s."updatedAt" DESC
+ `;
+}
+
 export default async function DashboardPage() {
  const weekAgo=new Date(Date.now()-7*24*60*60*1000);
  const [solutions,products,articles,projects,leads]=await Promise.all([
-  read('solutions',()=>prisma.solution.findMany({orderBy:{updatedAt:'desc'},select:{id:true,title:true,slug:true,isDraft:true,updatedAt:true,publishedRevisionId:true,platforms:true,seoTitle:true,metaDescription:true,socialImage:true,revisions:{orderBy:{number:'desc'},take:1,select:{id:true,document:true}}}})),
+  read('solutions', readDashboardSolutions),
   read('products',()=>prisma.product.groupBy({by:['isDraft'],_count:{_all:true}})),
   read('articles',()=>prisma.blogPost.groupBy({by:['isDraft'],_count:{_all:true}})),
   read('portfolio',()=>prisma.portfolioProject.groupBy({by:['isDraft'],_count:{_all:true}})),
   read('leads',async()=>{const [total,recentCount,recent]=await Promise.all([prisma.customer.count(),prisma.customer.count({where:{createdAt:{gte:weekAgo}}}),prisma.customer.findMany({orderBy:{createdAt:'desc'},take:5,select:{id:true,name:true,source:true,productName:true,createdAt:true}})]);return {total,recentCount,recent};}),
  ]);
  const live=solutions?.filter(s=>!s.isDraft).length;
- const pending=solutions?.filter(s=>s.revisions[0]&&s.revisions[0].id!==s.publishedRevisionId);
+ const pending=solutions?.filter(s=>s.latestRevisionId&&s.latestRevisionId!==s.publishedRevisionId);
  const hidden=solutions?.filter(s=>s.isDraft&&s.publishedRevisionId).length;
  const count=(rows:typeof products,draft:boolean)=>rows?.filter(row=>row.isDraft===draft).reduce((n,row)=>n+row._count._all,0);
  const productTotal=products?.reduce((n,row)=>n+row._count._all,0);
@@ -34,10 +70,10 @@ export default async function DashboardPage() {
   {label:'Leads · last 7 days',value:leads?.recentCount,detail:leads?`${leads.total} leads in your database`:'Data unavailable',href:'/admin/customers',icon:Users},
  ];
  const tasks=(solutions||[]).flatMap(solution=>{
-  const draft=solution.revisions[0];
-  const m=draft?(draft.document as unknown as ImportedDocument).metadata:null;
+  const draft=solution.latestRevisionId;
+  const m=solution.latestMetadata;
   const issues:string[]=[];
-  if(draft&&draft.id!==solution.publishedRevisionId)issues.push(solution.publishedRevisionId?'Unpublished changes':'Draft not published');
+  if(draft&&draft!==solution.publishedRevisionId)issues.push(solution.publishedRevisionId?'Unpublished changes':'Draft not published');
   if(!(m?.seoTitle??solution.seoTitle)?.trim()||!(m?.metaDescription??solution.metaDescription)?.trim())issues.push('SEO title or description missing');
   if(!(m?.socialImage??solution.socialImage))issues.push('Social share image missing');
   if(!(m?.platforms??solution.platforms).length)issues.push('No platform selected');
@@ -56,6 +92,6 @@ export default async function DashboardPage() {
    {!leads?<p className={styles.empty}>Lead data is temporarily unavailable.</p>:!leads.recent.length?<div className={styles.empty}><Users size={24}/><strong>No leads received yet</strong><p>Contact enquiries and brochure requests will appear here when received.</p></div>:<ul className={styles.list}>{leads.recent.map(lead=><li key={lead.id}><Link href="/admin/customers"><div><strong>{lead.name}</strong><p>{lead.source==='contact_form'?'Contact enquiry':lead.source==='brochure_download'?'Brochure request':lead.source.replaceAll('_',' ')}{lead.productName?` · ${lead.productName}`:''}</p><small>{date(lead.createdAt)}</small></div><ArrowRight size={17}/></Link></li>)}</ul>}
   </section></div>
   <div className={styles.libraries}>{libraries.map(library=><Link key={library.title} href={library.href}><div><h2>{library.title}</h2><ArrowUpRight size={17}/></div><p>{library.rows?<><strong>{count(library.rows,false)}</strong> published <span>·</span> <strong>{count(library.rows,true)}</strong> drafts</>:'Status unavailable'}</p></Link>)}</div>
-  {solutions&&<RecentSolutions solutions={solutions.slice(0,5).map(solution=>({...solution,updatedAt:solution.updatedAt.toISOString()}))}/>}
+  {solutions&&<RecentSolutions solutions={solutions.slice(0,5).map(solution=>({id:solution.id,title:solution.title,slug:solution.slug,isDraft:solution.isDraft,updatedAt:solution.updatedAt.toISOString()}))}/>}
  </div>;
 }
