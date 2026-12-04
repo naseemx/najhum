@@ -9,6 +9,7 @@ const posts = Array.from({ length: 25 }, (_, index) => ({
     noIndex: false,
 }));
 
+vi.mock('next/cache', () => ({ unstable_cache: (query: unknown) => query }));
 vi.mock('@/lib/db/prisma', () => ({
     prisma: { blogPost: {
         findMany: vi.fn(async (options: { distinct?: string[]; take?: number; skip?: number }) => {

@@ -29,5 +29,6 @@ export const poppins = localFont({
     {path: './fonts/poppins-latin-900.woff2', weight: '900', style: 'normal'},
   ],
   variable: '--font-poppins-base',
+  preload: false,
   display: 'swap',
 });

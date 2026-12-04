@@ -1,6 +1,6 @@
 import AccentText from "@/components/ui/AccentText";
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import {poppins} from "@/styles/fonts";
 import { homeContent } from "@/content/home";
 import DottedWorldMap from "./about/DottedWorldMap";

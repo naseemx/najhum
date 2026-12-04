@@ -3,7 +3,7 @@
 import AccentText from "@/components/ui/AccentText";
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Cta from "@/components/sections/home/Cta";
 import { Check } from "lucide-react";
 import BrochureDownloadButton from "@/components/shared/BrochureDownloadButton";

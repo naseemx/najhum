@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import BrochureDownloadButton from '@/components/shared/BrochureDownloadButton';
 import ProductCard from './catalog/ProductCard';
 import type {ImportMetadata} from '@/lib/solution-import/types';

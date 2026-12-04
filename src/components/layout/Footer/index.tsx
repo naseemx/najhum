@@ -1,5 +1,5 @@
 import { FooterLinks } from "./FooterLinks";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 
 export default function Footer() {
   return (

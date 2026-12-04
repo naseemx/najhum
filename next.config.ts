@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   async headers() {
     // Change the URL whenever the bytes of a versioned image change.
-    return ["/logo/logo.v1.png", "/og-image.v1.png"].map(source => ({
+    return ["/logo/v1/:path*", "/logo/logo.v1.webp", "/logo/logo.v1.png", "/og-image.v1.png"].map(source => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     }));

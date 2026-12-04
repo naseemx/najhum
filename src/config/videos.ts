@@ -7,7 +7,7 @@ const CLOUDINARY_BASE_URL = "https://res.cloudinary.com/i3k4lg5p/video/upload";
 
 export const HERO_VIDEOS = {
   /** Main homepage background video */
-  home: `${CLOUDINARY_BASE_URL}/v1792047628/najhum/videos/hero-bg-video.mp4`,
+  home: `${CLOUDINARY_BASE_URL}/c_limit,w_1280,br_950k,vc_h264,ac_none,f_mp4/v1792047628/najhum/videos/hero-bg-video.mp4`,
   
   /** About page background video */
   about: `${CLOUDINARY_BASE_URL}/v1792047628/najhum/videos/hero-bg-video.mp4`,

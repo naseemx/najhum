@@ -16,7 +16,7 @@ export default function LoginPage() {
       </div>
       <header className="flex items-center justify-between gap-4 px-6 py-6 sm:px-10 sm:py-8">
         <Link href="/" aria-label="Najhum home" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-          <Image src={siteConfig.logoPath} alt="Najhum" width={160} height={53} priority className="h-9 w-auto sm:h-10" />
+          <Image src={siteConfig.logoPath} alt="Najhum" width={160} height={53} className="h-9 w-auto sm:h-10" />
         </Link>
         <Link href="/" className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-slate-500 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:text-sm">
           Back to website <ArrowUpRight size={15} aria-hidden="true" />

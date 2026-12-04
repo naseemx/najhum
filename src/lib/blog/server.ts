@@ -4,7 +4,7 @@ import { blogInputSchema, blogSettingsSchema } from './schema';
 import { articleText, sanitizeBlogContent } from './content';
 import { apiErrors } from '@/lib/utils/api-error';
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
-import { PUBLISHED_PAGE_TTL } from '@/lib/published-content/constants';
+import { BLOG_LIST_TAG, PUBLISHED_PAGE_TTL } from '@/lib/published-content/constants';
 export const publicBlogWhere = { isDraft: false, publishedAt: { not: null } } as const;
 export const getBlogSettings = cache(async () => blogSettingsSchema.parse(await prisma.blogSettings.findUnique({ where: { id: 'main' } }) ?? {}));
 export const getPublishedPost = cache((slug: string) => prisma.blogPost.findFirst({ where: { slug, ...publicBlogWhere } }));
@@ -53,6 +53,7 @@ export function prepareBlog(input: unknown) {
     return data;
 }
 export function refreshBlog(...slugs: string[]) {
+    revalidateTag(BLOG_LIST_TAG, { expire: 0 });
     revalidateTag(SOLUTION_ARTICLES_TAG, { expire: 0 });
     revalidatePath('/blogs');
     revalidatePath('/sitemap.xml');

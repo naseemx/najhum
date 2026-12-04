@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import type { LegalDocument } from "@/content/legal";
 

@@ -1,6 +1,6 @@
 import RichText from './RichText';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import type { HeroContent } from '@/types/section';
 import { ArrowRight } from 'lucide-react';
 import SolutionImage from './SolutionImage';

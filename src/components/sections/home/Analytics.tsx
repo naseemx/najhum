@@ -1,79 +1,5 @@
-"use client";
-
-import React, { useRef } from "react";
 import { homeContent } from "@/content/home";
-import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useMotionValue,
-  useVelocity,
-  useAnimationFrame
-} from "framer-motion";
-
-// Helper to wrap numbers infinitely
-const wrap = (min: number, max: number, v: number) => {
-  const rangeSize = max - min;
-  return ((((v - min) % rangeSize) + rangeSize) % rangeSize) + min;
-};
-
-interface ParallaxProps {
-  children: React.ReactNode;
-  baseVelocity: number;
-}
-
-function ParallaxRow({ children, baseVelocity = 100 }: ParallaxProps) {
-  const baseX = useMotionValue(0);
-  const { scrollY } = useScroll();
-  const scrollVelocity = useVelocity(scrollY);
-  
-  // Smooth the scroll velocity
-  const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 50,
-    stiffness: 400
-  });
-  
-  // Map scroll velocity to a speed multiplier (e.g., scroll at 1000px/s -> 1.5x speed)
-  const velocityFactor = useTransform(smoothVelocity, [0, 1000], [0, 1.5], {
-    clamp: false
-  });
-
-  const directionFactor = useRef<number>(1);
-
-  useAnimationFrame((t, delta) => {
-    let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
-
-    // Change direction based on scroll direction
-    if (velocityFactor.get() < 0) {
-      directionFactor.current = -1;
-    } else if (velocityFactor.get() > 0) {
-      directionFactor.current = 1;
-    }
-
-    // Apply the scroll-induced speed boost
-    // We add the base movement plus the scroll-boosted movement
-    moveBy += directionFactor.current * Math.abs(baseVelocity * (delta / 1000)) * velocityFactor.get();
-    
-    baseX.set(baseX.get() + moveBy);
-  });
-
-  // We duplicate the children 4 times to ensure it covers ultra-wide screens.
-  // Each set takes up 25% of the total width. We wrap between -25% and 0%.
-  const x = useTransform(baseX, (v) => `${wrap(-25, 0, v)}%`);
-
-  return (
-    <div className="overflow-hidden flex m-0 relative w-full">
-      <motion.div className="flex whitespace-nowrap flex-nowrap w-max items-center" style={{ x }}>
-        {/* Render 4 identical sets to seamlessly loop */}
-        <div className="flex gap-3 sm:gap-6 pr-3 sm:pr-6">{children}</div>
-        <div className="flex gap-3 sm:gap-6 pr-3 sm:pr-6">{children}</div>
-        <div className="flex gap-3 sm:gap-6 pr-3 sm:pr-6">{children}</div>
-        <div className="flex gap-3 sm:gap-6 pr-3 sm:pr-6">{children}</div>
-      </motion.div>
-    </div>
-  );
-}
+import AnalyticsParallaxRow from "./AnalyticsParallaxRow";
 
 // Reusable card for the analytics data
 function AnalyticsCard({ data, label }: { data: { title: string; description: string; kpiValue: string }, label?: string }) {
@@ -123,17 +49,17 @@ export default function Analytics() {
 
       {/* Infinite Scroll Velocity Parallax Rows - Edge-to-Edge Full Width */}
       <div className="relative z-10 flex flex-col gap-3 sm:gap-4 md:gap-5 w-full mt-4 sm:mt-8 overflow-hidden">
-        <ParallaxRow baseVelocity={-0.8}>
+        <AnalyticsParallaxRow baseVelocity={-0.8}>
            {trustSignals.map((data, i) => (
              <AnalyticsCard key={`row1-${i}`} data={data} label={"row1Label" in analytics ? (analytics.row1Label as string) : "The Company"} />
            ))}
-        </ParallaxRow>
+        </AnalyticsParallaxRow>
         
-        <ParallaxRow baseVelocity={0.8}>
+        <AnalyticsParallaxRow baseVelocity={0.8}>
            {operationalIntelligence.map((data, i) => (
              <AnalyticsCard key={`row2-${i}`} data={data} label={"row2Label" in analytics ? (analytics.row2Label as string) : "The Platform"} />
            ))}
-        </ParallaxRow>
+        </AnalyticsParallaxRow>
       </div>
     </section>
   );

@@ -2,7 +2,7 @@
 import { useEffect,useState } from 'react';
 import { loadSolutions } from '../Navbar/load-solutions';
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { siteConfig } from "@/config/site";
 import { Mail, Phone, MapPin, ArrowRight } from "lucide-react";
 

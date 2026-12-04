@@ -1,5 +1,5 @@
 import {selectedResources,type PortfolioResource} from '@/lib/portfolio/resources';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import {ArrowDown,ArrowRight,ArrowUpRight,Building2,Radio,BellRing,Settings2,Cloud,Network,Smartphone,Quote,ChevronRight,Activity,Zap,Wind,BarChart3,MapPin,CalendarDays,Clock3,Layers3,BriefcaseBusiness,FileDown} from 'lucide-react';
 import {platformLabels,type ProjectInput,type GalleryImage} from '@/lib/portfolio/schema';
 import {sanitizeBlogContent,articleText} from '@/lib/blog/content';

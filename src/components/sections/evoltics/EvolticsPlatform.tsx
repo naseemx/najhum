@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { lazy, useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { motion } from "framer-motion";
 import {
   BadgeDollarSign,
@@ -14,7 +14,9 @@ import {
   Sparkles
 } from "lucide-react";
 import PartnerLogos, { EVOLTICS_PARTNERS } from "@/components/shared/PartnerLogos";
-import EvolticsDashboardDemo from "./EvolticsDashboardDemo";
+import NearViewport from "@/components/ui/NearViewport";
+
+const EvolticsDashboardDemo = lazy(() => import("./EvolticsDashboardDemo"));
 
 const features = [
   { icon: Server, title: "Hardware Agnostic", desc: "Integrate and setup any OCPP-compliant charger in a few clicks and start charging." },
@@ -164,11 +166,13 @@ export default function EvolticsPlatform() {
 
           {/* Right Column: Live Enterprise Dashboard Showcase */}
           <div className="order-1 lg:order-2 lg:col-span-8 flex flex-col w-full justify-start">
-            <EvolticsDashboardDemo
-              activeIndex={activeIndex}
-              onSelectIndex={(index) => setActiveIndex(index)}
-              maxHeight={leftHeight}
-            />
+            <NearViewport fallback={<div className="rounded-[22px] border border-neutral-200 bg-neutral-50" style={{ height: Math.max(600, Math.min(leftHeight ?? 760, 920)) }} />}>
+              <EvolticsDashboardDemo
+                activeIndex={activeIndex}
+                onSelectIndex={(index) => setActiveIndex(index)}
+                maxHeight={leftHeight}
+              />
+            </NearViewport>
 
 
 
@@ -193,7 +197,7 @@ export default function EvolticsPlatform() {
               <div className="flex items-center justify-center sm:justify-start space-x-3 sm:space-x-4 bg-surface border border-border px-4 sm:px-5 py-2 sm:py-3 rounded-full shadow-sm cursor-pointer group hover:border-primary/40 transition-colors overflow-hidden shrink-0 w-full sm:w-auto">
                 <div className="w-10 h-10 sm:w-14 sm:h-14 relative flex items-center justify-center -ml-1">
                   <Image
-                    src="/logo/occplogo.png"
+                    src="/logo/v1/occplogo.webp"
                     alt="OCPP 2.0.1 Certified"
                     width={96}
                     height={96}

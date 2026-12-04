@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import { ArrowDown, ArrowRight, ArrowUpRight, Building2, Radio, BellRing, Settings2, Check, Cloud, Smartphone, Quote, ChevronRight, Layers3, Activity, Zap, Wind } from 'lucide-react';
 import ProjectGallery from '@/components/portfolio/ProjectGallery';
 import '@/components/portfolio/portfolio.css';

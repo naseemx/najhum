@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import {Search,X,SlidersHorizontal,Grid2X2,Users,Zap,Building2,Droplets,Thermometer,Radio,ArrowRight} from 'lucide-react';
 import type {CatalogProduct,Taxonomy} from '@/lib/products/catalog';
 import ProductCard from './ProductCard';

@@ -21,7 +21,7 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
     <div className="flex h-full flex-col border-r border-slate-200/70 bg-white">
       <div className="flex h-20 shrink-0 items-center justify-between px-6">
         <Link href="/admin/dashboard" onClick={onClose} aria-label="Najhum admin home" className="rounded-md focus-visible:outline-2 focus-visible:outline-primary">
-          <Image src={siteConfig.logoPath} alt="Najhum" width={148} height={49} priority className="h-9 w-auto" />
+          <Image src={siteConfig.logoPath} alt="Najhum" width={148} height={49} className="h-9 w-auto" />
         </Link>
         {onClose && <button type="button" onClick={onClose} aria-label="Close navigation" className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary"><X size={20} /></button>}
       </div>

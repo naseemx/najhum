@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import { ArrowUpRight, BookOpen, ArrowLeft, CalendarDays, Clock3, UserRound } from 'lucide-react';
 import { Container } from '@/design-system/primitives/layout/Container';
 import type { BlogPost } from '@prisma/client';
@@ -8,11 +8,15 @@ import './blog.css';
 export function PostImage({ src, alt }: { src: string; alt: string }) {
   return <div className={`journal-image ${src ? '' : 'journal-placeholder'}`}>{src ? <img src={src} alt={alt} loading="lazy" decoding="async"/> : <span className="journal-placeholder-icon"><BookOpen size={32} strokeWidth={1.4} aria-hidden="true"/></span>}</div>;
 }
-export function PostCard({ post }: { post: BlogPost }) {
+type PostMetaFields = Pick<BlogPost, 'author' | 'content'> & { publishedAt: Date | string | null };
+type PostCardFields = PostMetaFields & Pick<BlogPost, 'slug' | 'title' | 'category' | 'excerpt' | 'coverImage' | 'coverAlt'>;
+
+export function PostCard({ post }: { post: PostCardFields }) {
   return <article className="journal-card"><Link className="journal-card-media" href={`/blogs/${post.slug}`} aria-label={post.title}><PostImage src={post.coverImage} alt={post.coverAlt}/></Link><div className="journal-card-copy"><span className="journal-tag">{post.category}</span><h2><Link href={`/blogs/${post.slug}`}>{post.title}</Link></h2><p>{post.excerpt}</p><PostMeta post={post}/><Link href={`/blogs/${post.slug}`} className="journal-read">Read the story <ArrowUpRight size={17} aria-hidden="true"/></Link></div></article>;
 }
-export function PostMeta({ post }: { post: BlogPost }) {
-  return <div className="journal-meta"><span><UserRound size={13} aria-hidden="true"/>{post.author}</span>{post.publishedAt && <time dateTime={post.publishedAt.toISOString()}><CalendarDays size={13} aria-hidden="true"/>{post.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}</time>}<span><Clock3 size={13} aria-hidden="true"/>{readingMinutes(post.content)} min read</span></div>;
+export function PostMeta({ post }: { post: PostMetaFields }) {
+  const publishedAt = post.publishedAt ? new Date(post.publishedAt) : null;
+  return <div className="journal-meta"><span><UserRound size={13} aria-hidden="true"/>{post.author}</span>{publishedAt && <time dateTime={publishedAt.toISOString()}><CalendarDays size={13} aria-hidden="true"/>{publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}</time>}<span><Clock3 size={13} aria-hidden="true"/>{readingMinutes(post.content)} min read</span></div>;
 }
 export default function BlogArticle({ post, preview = false }: { post: BlogPost; preview?: boolean }) {
   const presentation = presentArticle(post.content);

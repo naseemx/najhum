@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cropifaiContent } from "@/content/cropifai";

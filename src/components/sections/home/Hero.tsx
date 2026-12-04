@@ -1,10 +1,7 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 import { homeContent } from "@/content/home";
-import { HERO_VIDEOS } from "@/config/videos";
+import HomeHeroVideo from "./HomeHeroVideo";
 
 import ClientMarquee from "@/components/ui/ClientMarquee";
 
@@ -12,38 +9,13 @@ import type { HeroHeading } from "@/lib/site-seo/schema";
 
 export default function Hero({ heading, headingAccent }: HeroHeading) {
   const { hero } = homeContent;
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isMounted && videoRef.current) {
-      videoRef.current.play().catch((e) => console.log("Video playback failed:", e));
-    }
-  }, [isMounted]);
 
   return (
     <section id="hero" aria-label="Connected infrastructure" className="w-full min-h-screen relative overflow-hidden flex flex-col justify-center items-center pt-24 sm:pt-28 pb-32 sm:pb-36 text-white bg-black">
       
       {/* Background Video & Vignette Overlay */}
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0" suppressHydrationWarning>
-        {isMounted && (
-          <video
-            ref={videoRef}
-            autoPlay
-            loop
-            muted
-            playsInline
-            suppressHydrationWarning
-            className="absolute inset-0 w-full h-full object-cover z-0 opacity-80"
-          >
-            <source src={HERO_VIDEOS.home} type="video/mp4" />
-          </video>
-        )}
+        <HomeHeroVideo />
 
         {/* Vignette Overlay for readable text */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/85 z-0" />

@@ -1,10 +1,10 @@
-"use client";
-
 import React from "react";
 
 export interface ClientLogo {
   name: string;
   src: string;
+  width: number;
+  height: number;
   className?: string;
   filterClass?: string;
   lightFilterClass?: string;
@@ -106,11 +106,13 @@ export default function ClientMarquee({
             >
               <img
                 src={logo.src}
+                width={logo.width}
+                height={logo.height}
                 alt={idx < logos.length ? logo.name : ""}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
-                className={`w-auto object-contain pointer-events-none select-none duration-300 ${
+                className={`h-full w-full object-contain pointer-events-none select-none duration-300 ${
                   isDark
                     ? (logo.filterClass ?? "transition-opacity brightness-0 invert opacity-70 group-hover/logo:opacity-100 drop-shadow-[0_0_8px_rgba(255,255,255,0.35)]")
                     : (logo.lightFilterClass ?? "transition-[opacity,filter] grayscale opacity-60 group-hover/logo:grayscale-0 group-hover/logo:opacity-100")
@@ -132,11 +134,13 @@ export default function ClientMarquee({
             >
               <img
                 src={logo.src}
+                width={logo.width}
+                height={logo.height}
                 alt=""
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
-                className={`w-auto object-contain pointer-events-none select-none duration-300 ${
+                className={`h-full w-full object-contain pointer-events-none select-none duration-300 ${
                   isDark
                     ? (logo.filterClass ?? "transition-opacity brightness-0 invert opacity-70 group-hover/logo:opacity-100 drop-shadow-[0_0_8px_rgba(255,255,255,0.35)]")
                     : (logo.lightFilterClass ?? "transition-[opacity,filter] grayscale opacity-60 group-hover/logo:grayscale-0 group-hover/logo:opacity-100")

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { motion } from "framer-motion";
 import {
   Map,

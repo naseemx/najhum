@@ -29,13 +29,18 @@ export function applyFixedPageCopy(seo: PageSeo, overrides?: { title?: string; d
   return { ...seo, title: overrides?.title || seo.title, description: overrides?.description || seo.description };
 }
 
+export function getProductsDescription(settings: SeoSettings): string | undefined {
+  return settings.pages['/products']?.description || undefined;
+}
+
 export function applySeoSettings(metadata: Metadata, path: string, settings: SeoSettings): Metadata {
   // Content editors own the metadata for their pages.
   const page = path === '/' ? settings.pages['/'] : undefined;
   const copy = fixedPaths.has(path) ? settings.pages[path] : undefined;
   const canonical = page?.canonicalPath ? absoluteSiteUrl(page.canonicalPath) : undefined;
   const socialTitle = page?.socialTitle || copy?.title;
-  const socialDescription = page?.socialDescription || copy?.description;
+  const description = path === '/products' ? getProductsDescription(settings) : copy?.description;
+  const socialDescription = page?.socialDescription || description;
   const images = metadata.openGraph?.images;
   const firstImage = Array.isArray(images) ? images[0] : images;
   const firstUrl = typeof firstImage === 'object' && 'url' in firstImage ? firstImage.url : firstImage;
@@ -51,7 +56,7 @@ export function applySeoSettings(metadata: Metadata, path: string, settings: Seo
   return {
     ...metadata,
     ...(copy?.title && { title: { absolute: copy.title } }),
-    ...(copy?.description && { description: copy.description }),
+    ...(description && { description }),
     ...(canonical && { alternates: { ...metadata.alternates, canonical } }),
     ...(page?.noIndex && { robots: { ...robots, index: false, googleBot: { ...googleBot, index: false } } }),
     ...(path === '/' && settings.googleVerification && { verification: { ...metadata.verification, google: settings.googleVerification } }),

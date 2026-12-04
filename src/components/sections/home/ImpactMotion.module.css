@@ -65,9 +65,15 @@
   .platformLink, .platformArrow { transition: none; }
 }
 
-.dotWave { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: #cbd5e1; }
-.darkDots { color: #71717a; }
-.waveDot { fill: currentColor; r: 2px; opacity: .4; }
+.dotWave {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: rgb(203 213 225 / .4);
+  background: radial-gradient(circle at center, currentColor 1.5px, transparent 2.5px) 0 0 / 24px 24px;
+}
+.darkDots { color: rgb(113 113 122 / .4); }
 
 @media (max-width: 639px) {
   .paymentPanel { min-width: 0; gap: 14px; padding: 16px; border-radius: 20px; }

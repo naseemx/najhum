@@ -117,3 +117,19 @@ it('uses live content dates in sitemap XML and leaves undated routes without a f
   expect(xml.match(/<lastmod>/g)).toHaveLength(4);
   expect(xml).not.toMatch(/<changefreq>|<priority>/);
 });
+
+it('uses the Supabase description only on the products listing', () => {
+  const settings = {
+    ...defaultSeoSettings,
+    pages: { '/products': { ...emptyPage, title: 'Old override', description: 'Browse Najhum sensors.' } },
+  };
+  const listing = buildMetadata({ title: 'Catalogue', description: 'Default description', path: '/products' });
+  expect(applySeoSettings(listing, '/products', settings)).toMatchObject({
+    title: 'Catalogue',
+    description: 'Browse Najhum sensors.',
+    openGraph: { description: 'Browse Najhum sensors.' },
+    twitter: { description: 'Browse Najhum sensors.' },
+  });
+  const detail = buildMetadata({ title: 'Sensor', description: 'A product description.', path: '/products/sensor' });
+  expect(applySeoSettings(detail, '/products/sensor', settings).description).toBe('A product description.');
+});

@@ -165,7 +165,6 @@ function CardContent({ card, index }: { card: AdvantageCardData, index: number }
             alt={card.imageAlt ?? ""}
             width={150}
             height={125}
-            priority={index === 0}
             className="w-full h-full object-contain drop-shadow-sm select-none"
             style={{ filter: "brightness(0) invert(41%) sepia(89%) saturate(1212%) hue-rotate(193deg) brightness(99%) contrast(98%)" }}
           />

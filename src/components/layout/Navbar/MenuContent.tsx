@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Cpu, Plug, Sprout, HelpCircle } from "lucide-react";
 import { buildSolutionGroups, type PublishedSolutionItem } from "./menu-data";
 import styles from "./Navigation.module.css";

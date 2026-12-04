@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { homeContent } from "@/content/home";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
 
 import { useEffect } from "react";

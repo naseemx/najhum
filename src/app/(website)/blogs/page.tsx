@@ -1,5 +1,5 @@
 import { withSiteSeo } from '@/lib/site-seo/server';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import { Search, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/design-system/primitives/layout/Container';
 import type { Prisma } from '@prisma/client';
@@ -10,7 +10,29 @@ import { absoluteSiteUrl, listingSeo } from '@/lib/seo';
 import { blogMetadata } from '@/lib/blog/metadata';
 import StructuredData from '@/components/seo/StructuredData';
 import { PostCard } from '@/components/blog/BlogArticle';
-export const dynamic = 'force-dynamic';
+import { unstable_cache } from 'next/cache';
+import { BLOG_LIST_TAG, PUBLISHED_PAGE_TTL } from '@/lib/published-content/constants';
+
+const listCache = { tags: [BLOG_LIST_TAG], revalidate: PUBLISHED_PAGE_TTL };
+const getListingSettings = unstable_cache(getBlogSettings, ['public-blogs-settings'], listCache);
+const cardFields = {
+    id: true, slug: true, title: true, category: true, excerpt: true, coverImage: true,
+    coverAlt: true, author: true, publishedAt: true, content: true, noIndex: true,
+} satisfies Prisma.BlogPostSelect;
+
+function queryCards(where: Prisma.BlogPostWhereInput, page: number) {
+    return prisma.blogPost.findMany({ where, select: cardFields, orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }], take: 9, skip: (page - 1) * 9 });
+}
+
+const getUnfilteredCards = unstable_cache((page: number) => queryCards(publicBlogWhere, page), ['public-blog-cards'], listCache);
+const getUnfilteredCount = unstable_cache(() => prisma.blogPost.count({ where: publicBlogWhere }), ['public-blog-count'], listCache);
+const getCategories = unstable_cache(() => prisma.blogPost.findMany({
+    where: publicBlogWhere, distinct: ['category'], select: { category: true }, orderBy: { category: 'asc' },
+}), ['public-blog-categories'], listCache);
+const getArchive = unstable_cache(() => prisma.blogPost.findMany({
+    where: publicBlogWhere, select: { slug: true, title: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+}), ['public-blog-archive'], listCache);
+
 type Props = {
     searchParams: Promise<{
         q?: string;
@@ -21,7 +43,7 @@ type Props = {
 export async function generateMetadata({ searchParams }: Props) {
     const params = await searchParams;
     try {
-        const s = await getBlogSettings();
+        const s = await getListingSettings();
         const listing = listingSeo('/blogs', params, !!(params.q?.trim() || params.category));
         return withSiteSeo(blogMetadata({
             title: s.seoTitle, description: s.seoDescription, ...listing,
@@ -38,7 +60,7 @@ export default async function BlogsPage({ searchParams }: Props) {
     const category = (params.category || '').slice(0, 80);
     const page = Math.max(1, Math.min(10000, Number.parseInt(params.page || '1') || 1));
     let settings = blogSettingsSchema.parse({});
-    let posts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
+    let posts: Awaited<ReturnType<typeof queryCards>> = [];
     let categories: string[] = [];
     let archive: { slug: string; title: string }[] = [];
     let total = 0;
@@ -48,16 +70,13 @@ export default async function BlogsPage({ searchParams }: Props) {
         // The main index exposes every public article as a normal HTML link.
         // The cards remain paginated, so the archive only needs titles and slugs.
         const showArchive = page === 1 && !q && !category;
+        const unfiltered = !q && !category;
         const result = await Promise.all([
-            getBlogSettings(),
-            prisma.blogPost.findMany({ where, orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }], take: 9, skip: (page - 1) * 9 }),
-            prisma.blogPost.count({ where }),
-            prisma.blogPost.findMany({ where: publicBlogWhere, distinct: ['category'], select: { category: true }, orderBy: { category: 'asc' } }),
-            showArchive ? prisma.blogPost.findMany({
-                where: publicBlogWhere,
-                select: { slug: true, title: true },
-                orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
-            }) : [],
+            getListingSettings(),
+            unfiltered && page <= 10 ? getUnfilteredCards(page) : queryCards(where, page),
+            unfiltered ? getUnfilteredCount() : prisma.blogPost.count({ where }),
+            getCategories(),
+            showArchive ? getArchive() : [],
         ]);
         settings = result[0];
         posts = result[1];
@@ -83,7 +102,7 @@ export default async function BlogsPage({ searchParams }: Props) {
     </>}
     {archive.length > 0 && <section className="journal-archive" aria-labelledby="journal-archive-heading">
       <h2 id="journal-archive-heading">All articles</h2>
-      <ul>{archive.map(post => <li key={post.slug}><Link prefetch={false} href={`/blogs/${post.slug}`}>{post.title}</Link></li>)}</ul>
+      <ul>{archive.map(post => <li key={post.slug}><Link href={`/blogs/${post.slug}`}>{post.title}</Link></li>)}</ul>
     </section>}
     {!unavailable && <StructuredData data={{ '@context': 'https://schema.org', '@type': 'Blog', name: settings.heading, description: settings.introduction, url: absoluteSiteUrl('/blogs'), blogPost: posts.filter(post => !post.noIndex).map(post => ({ '@type': 'BlogPosting', headline: post.title, url: absoluteSiteUrl(`/blogs/${post.slug}`) })) }}/>}
   </Container></div>;

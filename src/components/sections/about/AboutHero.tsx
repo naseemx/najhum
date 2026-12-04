@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, ChevronRight, Activity, Globe2, Cpu, BarChart3 } from "lucide-react";
 import { aboutContent } from "@/content/about";
 import { HERO_VIDEOS } from "@/config/videos";

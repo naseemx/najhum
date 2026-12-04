@@ -1,14 +1,16 @@
 "use client";
 
 import AccentText from "@/components/ui/AccentText";
-import React, { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import React, { lazy, useState, useRef, useEffect } from "react";
+import Link from "@/components/ui/SiteLink";
 import { motion } from "framer-motion";
 import styles from "./IotricsCore.module.css";
 import { Activity, Bell, Eye, Zap, Map, BarChart3, CheckCircle2, ArrowRight } from "lucide-react";
 
 import { iotricsContent } from "@/content/iotrics";
-import IotricsDashboardDemo from "./IotricsDashboardDemo";
+import NearViewport from "@/components/ui/NearViewport";
+
+const IotricsDashboardDemo = lazy(() => import("./IotricsDashboardDemo"));
 
 const modulesData = iotricsContent.core.modules;
 
@@ -131,11 +133,13 @@ export default function IotricsCore() {
 
           {/* Right Column: Live Enterprise Dashboard Interactive Showcase (shown first on mobile, second on desktop) */}
           <div className="order-1 lg:order-2 flex flex-col lg:col-span-8 xl:col-span-8 w-full justify-start">
-            <IotricsDashboardDemo
-              activeIndex={activeIndex}
-              onSelectIndex={(index) => setActiveIndex(index)}
-              maxHeight={leftHeight}
-            />
+            <NearViewport fallback={<div className="aspect-[4/3] rounded-2xl border border-neutral-200 bg-neutral-50 lg:aspect-auto lg:min-h-px" style={leftHeight ? { height: leftHeight } : undefined} />}>
+              <IotricsDashboardDemo
+                activeIndex={activeIndex}
+                onSelectIndex={(index) => setActiveIndex(index)}
+                maxHeight={leftHeight}
+              />
+            </NearViewport>
           </div>
           
         </div>

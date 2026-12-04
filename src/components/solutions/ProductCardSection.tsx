@@ -2,7 +2,7 @@
 
 import RichText, { AccentHeading } from './RichText';
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight, Tag, Box, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import type { ProductCardSectionContent } from "@/types/section";

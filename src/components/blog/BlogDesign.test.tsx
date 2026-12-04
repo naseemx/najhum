@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync, writeFileSync } from 'node:fs';
+vi.mock('next/cache', () => ({ unstable_cache: (query: unknown) => query }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh() { }, replace() { } }) }));
 const db = vi.hoisted(() => ({ posts: vi.fn(), count: vi.fn() }));
 vi.mock('@/lib/db/prisma', () => ({ prisma: { blogPost: { findMany: db.posts, count: db.count } } }));

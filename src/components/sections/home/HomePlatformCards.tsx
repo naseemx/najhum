@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowUpRight, Cpu, LockKeyhole, Plug, Plus, Sparkles, Sprout } from "lucide-react";
 import { homeContent } from "@/content/home";
 import styles from "./HomePlatformCards.module.css";

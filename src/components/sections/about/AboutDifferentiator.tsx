@@ -49,10 +49,9 @@ export default function AboutDifferentiator() {
     {
       code: "DIFFERENTIATOR_03",
       title: "Operational Savings",
-      stat: "25%",
-      statLabel: "Cost Reduction",
+      stat: null,
       description:
-        "On average, our clients see a 25% reduction in operational expenditure through predictive maintenance and energy optimisation.",
+        "Predictive maintenance and energy optimisation help teams manage operating costs.",
       image: "/images/operational.webp",
       accentColor: "text-primary",
       accentBg: "bg-primary",
@@ -113,7 +112,7 @@ export default function AboutDifferentiator() {
                   </div>
 
                   {/* Floating stat badge */}
-                  <div
+                  {diff.stat && <div
                     className={`absolute -bottom-3 sm:-bottom-5 ${isReversed ? "-left-2 sm:-left-3 md:-left-5" : "-right-2 sm:-right-3 md:-right-5"
                       } bg-neutral-950 text-white rounded-xl sm:rounded-2xl px-4 py-2.5 sm:px-6 sm:py-4 shadow-xl sm:shadow-2xl z-20`}
                   >
@@ -123,7 +122,7 @@ export default function AboutDifferentiator() {
                     <span className="block text-[9px] sm:text-[10px] font-bold tracking-[0.2em] uppercase text-neutral-400 mt-0.5 sm:mt-1">
                       {diff.statLabel}
                     </span>
-                  </div>
+                  </div>}
                 </div>
 
                 {/* Text */}

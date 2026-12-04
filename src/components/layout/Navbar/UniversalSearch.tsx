@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import { useRouter } from 'next/navigation';
 import { Search, X, ArrowUpRight, Loader2 } from 'lucide-react';
 import {isPublicSectionVisible} from '@/config/public-sections';

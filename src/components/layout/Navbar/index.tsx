@@ -89,7 +89,6 @@ export default function Navbar() {
               alt={siteConfig.name}
               width={160}
               height={53}
-              priority
               className="h-12 w-auto object-contain transition-all duration-300 drop-shadow-sm"
             />
           </Link>

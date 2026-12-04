@@ -1,5 +1,5 @@
 import { Container } from "@/design-system/primitives/layout/Container";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { ArrowRight } from "lucide-react";
 
 export default function ProductsHero() {

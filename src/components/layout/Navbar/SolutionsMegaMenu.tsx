@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ArrowRight, HelpCircle } from "lucide-react";
 import { matchesClassification, type SolutionClassification } from "@/lib/solution-classification";

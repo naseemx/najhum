@@ -43,7 +43,7 @@ export default function IotricsHero({ heading, headingAccent }: HeroHeading) {
       {/* Main Hero Container */}
       <div className="container mx-auto px-6 lg:px-16 relative z-10 max-w-5xl flex flex-col items-center text-center mt-auto mb-auto">
         
-        <div className="mb-6"><PlatformBrand platform="iotrics" priority /></div>
+        <div className="mb-6"><PlatformBrand platform="iotrics" /></div>
 
         {/* Main Headline */}
         <motion.h1

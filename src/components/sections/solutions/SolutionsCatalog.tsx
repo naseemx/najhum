@@ -1,7 +1,7 @@
 'use client';
 import { classificationLabels, matchesClassification, type SolutionClassification } from '@/lib/solution-classification';
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import Image from 'next/image';
 import { Search, SlidersHorizontal, ArrowUpRight, X } from 'lucide-react';
 import styles from './SolutionsCatalog.module.css';

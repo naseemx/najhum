@@ -3,7 +3,7 @@
 import React from "react";
 import { Activity, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { demoContent } from "@/content/demo";
 
 export default function DemoModules() {

@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Cpu, Zap, LayoutDashboard, AlertTriangle, FileCheck, Share2 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import OperationsPreview from "./OperationsPreview";
 import RetrofitDeployment from "./RetrofitDeployment";
 import ImpactAnimatedVisual from "./ImpactAnimatedVisual";
@@ -69,7 +69,7 @@ export default function Impact() {
             
             {/* Card 1 */}
             <Card variant="outlined" className="bg-white rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-10 lg:p-12 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)] relative overflow-hidden group">
-              <ImpactDotWave id="problem" />
+              <ImpactDotWave />
               <div className="relative z-10">
 
               <div className="relative z-10 flex flex-wrap justify-between items-center gap-2 sm:gap-4 mb-5 sm:mb-8">
@@ -99,7 +99,7 @@ export default function Impact() {
 
             {/* Card 2 */}
             <Card variant="outlined" className="relative isolate overflow-hidden bg-slate-50 rounded-[1.75rem] sm:rounded-[2.5rem] p-3 sm:p-10 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.08)]">
-              <ImpactDotWave id="features" />
+              <ImpactDotWave />
               <div className="relative z-10">
               <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 px-1 sm:px-0 mb-4 sm:mb-6">
                 <span className="text-[10px] sm:text-sm font-semibold tracking-[0.12em] sm:tracking-widest text-zinc-400 uppercase">
@@ -167,7 +167,7 @@ export default function Impact() {
 
             {/* Card 3: approved Plug-in deployment option. */}
             <Card variant="outlined" className="bg-white rounded-[2rem] p-4 sm:p-5 shadow-[0_18px_40px_-24px_rgba(21,40,68,0.15)] relative overflow-hidden">
-              <ImpactDotWave id="retrofit" />
+              <ImpactDotWave />
               <RetrofitDeployment />
               <div className="relative z-10 px-2.5 sm:px-4 pt-6 sm:pt-7 pb-2">
                 <h3 className="normal-case text-[2rem] sm:text-[2.5rem] font-bold tracking-tighter leading-[1.1] mb-6">
@@ -182,7 +182,7 @@ export default function Impact() {
 
             {/* Card 4 */}
             <Card variant="outlined" className="bg-white rounded-[2rem] p-4 sm:p-5 shadow-[0_18px_40px_-24px_rgba(21,40,68,0.15)] relative overflow-hidden">
-              <ImpactDotWave id="energy" />
+              <ImpactDotWave />
               <ImpactAnimatedVisual kind="energy" />
               <div className="relative z-10 px-2.5 sm:px-4 pt-6 sm:pt-7 pb-2">
                 <h3 className="normal-case text-[2rem] sm:text-[2.5rem] font-bold tracking-tighter leading-[1.1] mb-5 sm:mb-6">
@@ -199,7 +199,7 @@ export default function Impact() {
 
             {/* Card 5 */}
             <Card variant="elevated" className="bg-zinc-900 border-none rounded-[2rem] p-4 sm:p-5 shadow-[0_18px_40px_-24px_rgba(17,24,39,0.3)] text-white relative overflow-hidden">
-              <ImpactDotWave id="maintenance" dark />
+              <ImpactDotWave dark />
               <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_100%_0,rgba(28,57,104,0.65),transparent_65%)]" />
               <ImpactAnimatedVisual kind="maintenance" />
               <div className="relative z-10 px-2.5 sm:px-4 pt-6 sm:pt-7 pb-2">
@@ -215,7 +215,7 @@ export default function Impact() {
 
             {/* Card 6 */}
             <Card variant="outlined" className="bg-white rounded-[2rem] p-4 sm:p-5 shadow-[0_18px_40px_-24px_rgba(21,40,68,0.15)] relative overflow-hidden">
-              <ImpactDotWave id="deployment" />
+              <ImpactDotWave />
               <ImpactAnimatedVisual kind="deployment" />
               <div className="relative z-10 px-2.5 sm:px-4 pt-6 sm:pt-7 pb-2">
                 <span className="text-primary font-semibold tracking-widest uppercase text-[10px] mb-3.5 flex items-center gap-2">

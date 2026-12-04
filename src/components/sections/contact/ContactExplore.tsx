@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Radio, PlugZap, Sprout, ArrowRight } from "lucide-react";
 import { Container } from "@/design-system/primitives/layout/Container";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { contactContent } from "@/content/contact";
 
 export default function ContactExplore() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
 
 export default function AboutCta() {

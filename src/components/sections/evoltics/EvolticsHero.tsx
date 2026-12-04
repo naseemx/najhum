@@ -3,7 +3,7 @@
 import PlatformBrand from "@/components/ui/PlatformBrand";
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { evolticsContent } from "@/content/evoltics";
@@ -11,17 +11,13 @@ import { HERO_VIDEOS } from "@/config/videos";
 import ClientMarquee, { ClientLogo } from "@/components/ui/ClientMarquee";
 
 const evolticsLogos: ClientLogo[] = [
-  "Al Rostamani Group",
-  "Expo Village",
-  "Gargash",
-  "Emirates Sports",
-  "Bloom Heights",
-  "Al Mulla Group",
-].map((name, index) => ({
-  name,
-  src: `/logo/evoltics/${index + 1}.png`,
-  className: "max-h-8 max-w-[130px]",
-}));
+  { name: "Al Rostamani Group", src: "/logo/v1/evoltics/1.webp", width: 300, height: 150, className: "max-h-8 max-w-[130px]" },
+  { name: "Expo Village", src: "/logo/v1/evoltics/2.webp", width: 267, height: 150, className: "max-h-8 max-w-[130px]" },
+  { name: "Gargash", src: "/logo/v1/evoltics/3.webp", width: 420, height: 140, className: "max-h-8 max-w-[130px]" },
+  { name: "Emirates Sports", src: "/logo/v1/evoltics/4.webp", width: 420, height: 140, className: "max-h-8 max-w-[130px]" },
+  { name: "Bloom Heights", src: "/logo/v1/evoltics/5.webp", width: 267, height: 150, className: "max-h-8 max-w-[130px]" },
+  { name: "Al Mulla Group", src: "/logo/v1/evoltics/6.webp", width: 267, height: 150, className: "max-h-8 max-w-[130px]" },
+];
 
 import type { HeroHeading } from "@/lib/site-seo/schema";
 
@@ -57,7 +53,7 @@ export default function EvolticsHero({ heading, headingAccent }: HeroHeading) {
       {/* Main Hero Container */}
       <div className="container mx-auto px-6 lg:px-16 relative z-10 max-w-5xl flex flex-col items-center text-center mt-auto mb-auto">
         
-        <div className="mb-6"><PlatformBrand platform="evoltics" priority /></div>
+        <div className="mb-6"><PlatformBrand platform="evoltics" /></div>
 
         {/* Main Headline */}
         <motion.h1

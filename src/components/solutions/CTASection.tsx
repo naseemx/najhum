@@ -3,7 +3,7 @@ import RichText from './RichText';
 
 
 import { useState, useEffect } from "react";
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import type { CTAContent } from '@/types/section';
 
 

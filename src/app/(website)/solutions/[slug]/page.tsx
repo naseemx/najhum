@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 import { getSelectedArticles } from '@/lib/blog/server';
 import { withSiteSeo } from '@/lib/site-seo/server';
 import { notFound } from 'next/navigation';
@@ -29,7 +29,7 @@ export default async function SolutionPage({params}:{params:Promise<{slug:string
     <h2 id="solution-related-heading" className="mb-4 text-xl font-semibold">Related articles</h2>
     <ul className="list-disc space-y-2 pl-5">
      {articles.map(article => <li key={article.id}>
-      <Link className="text-primary underline underline-offset-4" href={`/blogs/${article.slug}`} prefetch={false}>{article.title}</Link>
+      <Link className="text-primary underline underline-offset-4" href={`/blogs/${article.slug}`}>{article.title}</Link>
      </li>)}
     </ul>
    </section>}

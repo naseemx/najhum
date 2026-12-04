@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
+import Link from '@/components/ui/SiteLink';
 
 interface DarkModeCTAProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   label: string;

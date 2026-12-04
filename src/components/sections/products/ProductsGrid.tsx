@@ -7,7 +7,7 @@ import {
   ArrowRight, Search, ChevronDown,
   LayoutGrid, Radio, Router, Box, HeadphonesIcon, Zap
 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 
 export interface ProductItem {
   id: string | number;

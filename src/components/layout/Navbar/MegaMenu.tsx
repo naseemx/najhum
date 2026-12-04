@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import {
   Card,
   CardBody,
