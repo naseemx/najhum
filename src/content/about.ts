@@ -30,9 +30,9 @@ export const aboutContent = {
     }
   },
   hero: {
-    titlePart1: "Turning Infrastructure",
-    titlePart2: "Into Intelligence",
-    description: "Najhum Group bridges the gap between physical assets and digital clarity through a proprietary hardware-agnostic industrial ecosystem.",
+    titlePart1: "Turning infrastructure",
+    titlePart2: "into intelligence.",
+    description: "Najhum connects physical assets to one hardware-agnostic platform, then applies AI and machine learning so teams can forecast, prevent and plan.",
     ctaPrimary: {
       label: "Our Technology",
       href: "#technology"

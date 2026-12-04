@@ -72,3 +72,21 @@ it('changes listing independently while keeping the published direct link availa
  expect(button('Unpublish')).toBeDefined();
  expect(button('View on Website')).toBeDefined();
 });
+
+it('saves selected articles on an existing solution without re-uploading its ZIP', async () => {
+ const articles = Array.from({ length: 4 }, (_, i) => ({ id: `post-${i+1}`, title: `Article ${i+1}` }));
+ fetchMock.mockImplementation(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(options?.method==='POST'?{id:session.id}:session),{status:200}));
+ await act(async()=>root.render(<ImportEditor initialSession={session} articles={articles}/>));
+ await act(async()=>container.querySelectorAll<HTMLButtonElement>('[role="tab"]')[2].click());
+ await click('Add Article 1');
+ await click('Add Article 2');
+ await click('Add Article 3');
+ expect(button('Add Article 4').disabled).toBe(true);
+ await act(async()=>container.querySelector<HTMLButtonElement>('[aria-label="Remove Article 2"]')!.click());
+ await click('Add Article 4');
+ await click('Save draft');
+
+ const form = fetchMock.mock.calls.find(([url]) => url.endsWith('/import'))![1].body as FormData;
+ expect(form.getAll('files')).toEqual([]);
+ expect(JSON.parse(String(form.get('metadata'))).relatedArticleIds).toEqual(['post-1', 'post-3', 'post-4']);
+});

@@ -40,15 +40,30 @@ export default async function BlogsPage({ searchParams }: Props) {
     let settings = blogSettingsSchema.parse({});
     let posts: Awaited<ReturnType<typeof prisma.blogPost.findMany>> = [];
     let categories: string[] = [];
+    let archive: { slug: string; title: string }[] = [];
     let total = 0;
     let unavailable = false;
     try {
         const where: Prisma.BlogPostWhereInput = { ...publicBlogWhere, ...(category ? { category } : {}), ...(q ? { OR: [{ title: { contains: q, mode: 'insensitive' } }, { excerpt: { contains: q, mode: 'insensitive' } }] } : {}) };
-        const result = await Promise.all([getBlogSettings(), prisma.blogPost.findMany({ where, orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }], take: 9, skip: (page - 1) * 9 }), prisma.blogPost.count({ where }), prisma.blogPost.findMany({ where: publicBlogWhere, distinct: ['category'], select: { category: true }, orderBy: { category: 'asc' } })]);
+        // The main index exposes every public article as a normal HTML link.
+        // The cards remain paginated, so the archive only needs titles and slugs.
+        const showArchive = page === 1 && !q && !category;
+        const result = await Promise.all([
+            getBlogSettings(),
+            prisma.blogPost.findMany({ where, orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }], take: 9, skip: (page - 1) * 9 }),
+            prisma.blogPost.count({ where }),
+            prisma.blogPost.findMany({ where: publicBlogWhere, distinct: ['category'], select: { category: true }, orderBy: { category: 'asc' } }),
+            showArchive ? prisma.blogPost.findMany({
+                where: publicBlogWhere,
+                select: { slug: true, title: true },
+                orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+            }) : [],
+        ]);
         settings = result[0];
         posts = result[1];
         total = result[2];
         categories = result[3].map(item => item.category);
+        archive = result[4];
     }
     catch {
         unavailable = true;
@@ -66,6 +81,10 @@ export default async function BlogsPage({ searchParams }: Props) {
       <div className="journal-section-title"><h2>{q ? `Results for “${q}”` : 'Explore the journal'}</h2><span>{total} {total === 1 ? 'story' : 'stories'}</span></div><div className="journal-grid">{posts.map(post => <PostCard key={post.id} post={post}/>)}</div>
       <nav className="journal-pagination" aria-label="Article pages">{page > 1 && <Link href={urlFor({ page: page - 1 })}>← Previous</Link>}<span>Page {page} of {Math.max(1, Math.ceil(total / 9))}</span>{page * 9 < total && <Link href={urlFor({ page: page + 1 })}>Next →</Link>}</nav>
     </>}
+    {archive.length > 0 && <section className="journal-archive" aria-labelledby="journal-archive-heading">
+      <h2 id="journal-archive-heading">All articles</h2>
+      <ul>{archive.map(post => <li key={post.slug}><Link prefetch={false} href={`/blogs/${post.slug}`}>{post.title}</Link></li>)}</ul>
+    </section>}
     {!unavailable && <StructuredData data={{ '@context': 'https://schema.org', '@type': 'Blog', name: settings.heading, description: settings.introduction, url: absoluteSiteUrl('/blogs'), blogPost: posts.filter(post => !post.noIndex).map(post => ({ '@type': 'BlogPosting', headline: post.title, url: absoluteSiteUrl(`/blogs/${post.slug}`) })) }}/>}
   </Container></div>;
 }

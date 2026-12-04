@@ -48,6 +48,7 @@ interface CarouselProduct {
   description?: string | null;
   desc?: string;
   imageUrl?: string | null;
+  modelCode?: string | null;
   imagePlaceholder?: string;
 }
 
@@ -82,7 +83,10 @@ export default function PlatformProductsCarousel({ products = dummyProducts, tit
   const items = products.map(product => {
     const name = product.name || product.title || '';
     const slug = (product as { slug?: string }).slug || encodeURIComponent(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')) || String(product.id);
-    return { id: product.id, title: formatProductTitle(name), description: product.description || product.desc, imageUrl: product.imageUrl, imagePlaceholder: product.imagePlaceholder, href: `/products/${product.slug||slug}` };
+    const title = formatProductTitle(name);
+    const model = product.modelCode?.trim();
+    const imageAlt = model && !title.toLowerCase().includes(model.toLowerCase()) ? `${title}, model ${model}` : title;
+    return { id: product.id, title, description: product.description || product.desc, imageUrl: product.imageUrl, imageAlt, imagePlaceholder: product.imagePlaceholder, href: `/products/${product.slug||slug}` };
   });
   return <PlatformCardCarousel items={items} itemLabel="product" title={title || <>Explore Our <br className="hidden sm:block"/><span className="text-primary font-bold">Product Range</span></>} description={description}/>;
 }

@@ -1,10 +1,10 @@
 export const evolticsContent = {
   hero: {
     title: {
-      line1: "World's First IoT-Enabled",
-      line2: "EV Charging Solution",
+      line1: "EV charging management",
+      line2: "platform for the UAE.",
     },
-    subtitle: "Intelligent Telemetry, Automated Power Balancing & End-to-End Infrastructure",
+    subtitle: "Run every charger from one platform: live telemetry, automated load balancing, billing and maintenance support.",
     description: "Deploy and scale intelligent EV charging networks with real-time IoT telemetry, automated load management, and complete operational control.",
     cta: {
       primary: "Explore Solutions",

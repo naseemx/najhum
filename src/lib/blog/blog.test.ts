@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-vi.mock('@/lib/db/prisma', () => ({ prisma: { blogPost: { findFirst: vi.fn() } } }));
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/lib/db/prisma', () => ({ prisma: { blogPost: { findFirst: vi.fn(), findMany: vi.fn() } } }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), unstable_cache: (read: unknown) => read }));
 import { prisma } from '@/lib/db/prisma';
 import { blogInputSchema, blogSettingsSchema } from './schema';
 import { articleText, readingMinutes, sanitizeBlogContent, presentArticle } from './content';
-import { getPublishedPost, prepareBlog } from './server';
+import { getPublishedPost, getSelectedArticles, prepareBlog } from './server';
 const draft = { title: 'A real perspective', slug: 'real-perspective' };
 beforeEach(() => vi.clearAllMocks());
 describe('blog content and publication', () => {
@@ -73,4 +73,17 @@ describe('article navigation and rich content', () => {
     expect(result.html).toContain('<figcaption>Field context</figcaption>');
     expect(result.html).toContain('<li>Check placement</li>');
   });
+});
+
+it('fetches only selected public article summaries and keeps their selection order', async () => {
+    const a = { id: 'a', title: 'Article A', slug: 'article-a' };
+    const b = { id: 'b', title: 'Article B', slug: 'article-b' };
+    vi.mocked(prisma.blogPost.findMany).mockResolvedValue([a, b] as Awaited<ReturnType<typeof prisma.blogPost.findMany>>);
+    expect(await getSelectedArticles()).toEqual([]);
+    expect(prisma.blogPost.findMany).not.toHaveBeenCalled();
+    expect(await getSelectedArticles(['b', 'a', 'gone'])).toEqual([b, a]);
+    expect(prisma.blogPost.findMany).toHaveBeenCalledWith({
+        where: { isDraft: false, publishedAt: { not: null }, id: { in: ['a', 'b', 'gone'] } },
+        select: { id: true, title: true, slug: true },
+    });
 });

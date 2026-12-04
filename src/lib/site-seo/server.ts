@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache';
 import type { Metadata, MetadataRoute } from 'next';
 import { prisma } from '@/lib/db/prisma';
 import { absoluteSiteUrl, buildMetadata, type PageSeo } from '@/lib/seo';
+import { fixedPageSeo } from '@/content/page-seo';
 import { siteConfig } from '@/config/site';
 import { defaultSeoSettings, seoSettingsSchema, type SeoSettings } from './schema';
 
@@ -18,12 +19,23 @@ export const getSeoSettings = cache(async (): Promise<SeoSettings> => {
   catch { return defaultSeoSettings; }
 });
 
+const fixedPaths = new Set(fixedPageSeo.map(page => page.path));
+
+export async function getFixedPageOverrides(path: string) {
+  return fixedPaths.has(path) ? (await getSeoSettings()).pages[path] : undefined;
+}
+
+export function applyFixedPageCopy(seo: PageSeo, overrides?: { title?: string; description?: string }): PageSeo {
+  return { ...seo, title: overrides?.title || seo.title, description: overrides?.description || seo.description };
+}
+
 export function applySeoSettings(metadata: Metadata, path: string, settings: SeoSettings): Metadata {
   // Content editors own the metadata for their pages.
   const page = path === '/' ? settings.pages['/'] : undefined;
+  const copy = fixedPaths.has(path) ? settings.pages[path] : undefined;
   const canonical = page?.canonicalPath ? absoluteSiteUrl(page.canonicalPath) : undefined;
-  const socialTitle = page?.socialTitle || page?.title;
-  const socialDescription = page?.socialDescription || page?.description;
+  const socialTitle = page?.socialTitle || copy?.title;
+  const socialDescription = page?.socialDescription || copy?.description;
   const images = metadata.openGraph?.images;
   const firstImage = Array.isArray(images) ? images[0] : images;
   const firstUrl = typeof firstImage === 'object' && 'url' in firstImage ? firstImage.url : firstImage;
@@ -38,8 +50,8 @@ export function applySeoSettings(metadata: Metadata, path: string, settings: Seo
 
   return {
     ...metadata,
-    ...(page?.title && { title: { absolute: page.title } }),
-    ...(page?.description && { description: page.description }),
+    ...(copy?.title && { title: { absolute: copy.title } }),
+    ...(copy?.description && { description: copy.description }),
     ...(canonical && { alternates: { ...metadata.alternates, canonical } }),
     ...(page?.noIndex && { robots: { ...robots, index: false, googleBot: { ...googleBot, index: false } } }),
     ...(path === '/' && settings.googleVerification && { verification: { ...metadata.verification, google: settings.googleVerification } }),

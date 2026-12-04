@@ -1,6 +1,9 @@
 /* Layout and illustrations ported from the supplied cropifAI design. */
 import Image from 'next/image';
-export default function Hero() {
+import { cropifaiHeading } from "@/content/page-seo";
+import type { HeroHeading } from "@/lib/site-seo/schema";
+
+export default function Hero({ heading, headingAccent }: HeroHeading) {
     return (<section className={"hero pd"} aria-labelledby={"njcr-h1"} id={"cropifai-hero"}>
     <div className={"wrap pd-g"}>
     <div className={"pd-l"}>
@@ -8,10 +11,10 @@ export default function Hero() {
     <Image className={"pd-logo"} src={"/images/cropifai/redesign/l-cropifai.webp"} alt={"cropifAI"} width={"372"} height={"188"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     <span className={"pd-by"}>{"by Najhum"}</span>
     </p>
-    <h1 id={"njcr-h1"} className={"pd-h rv d1"}>{"Precision agritech."}<br />
-    <span>{"Climate AI."}</span>
+    <h1 id={"njcr-h1"} className={"pd-h rv d1"}>{heading || cropifaiHeading.heading} <br />
+    <span>{headingAccent || cropifaiHeading.headingAccent}</span>
     </h1>
-    <p className={"pd-sub rv d2"}>{"cropifAI senses every root zone, decides when to water and opens the valves itself. One platform for soil, weather, water and yield, built to run off-grid."}</p>
+    <p className={"pd-sub rv d2"}>{"cropifAI reads soil, weather forecasts and satellite imagery together, then uses AI to decide when and how much each zone is watered."}</p>
     <div className={"pd-btns rv d3"}>
     <a className={"pbtn"} href={"/contact"}>{"Book a cropifAI demo "}<svg viewBox={"0 0 24 24"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.2"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}>
     <path d={"M5 12h14M13 6l6 6-6 6"}>

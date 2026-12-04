@@ -11,9 +11,13 @@ const image = z.string().trim().max(2000).refine(value => {
   } catch { return false; }
 }, 'Use an HTTPS image URL or a path starting with /.');
 
+export type HeroHeading = { heading?: string; headingAccent?: string };
+
 export const pageOverridesSchema = z.object({
   title: z.string().trim().max(200),
   description: z.string().trim().max(300),
+  heading: z.string().trim().max(200).optional(),
+  headingAccent: z.string().trim().max(200).optional(),
   socialTitle: z.string().trim().max(200),
   socialDescription: z.string().trim().max(300),
   socialImage: image,

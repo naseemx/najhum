@@ -9,7 +9,9 @@ import { iotricsContent } from "@/content/iotrics";
 import { HERO_VIDEOS } from "@/config/videos";
 import ClientMarquee from "@/components/ui/ClientMarquee";
 
-export default function IotricsHero() {
+import type { HeroHeading } from "@/lib/site-seo/schema";
+
+export default function IotricsHero({ heading, headingAccent }: HeroHeading) {
   const { hero } = iotricsContent;
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -48,9 +50,9 @@ export default function IotricsHero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-wide leading-[1.1] mb-6 text-white uppercase"
+          className="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-wide leading-[1.1] mb-6 text-white normal-case text-balance"
         >
-          {hero.title.line1} <br /> <span className="text-blue-400">{hero.title.line2}</span>
+          {heading || hero.title.line1} <br className="hidden sm:block" /> <span className="text-blue-400">{headingAccent || hero.title.line2}</span>
         </motion.h1>
 
         {/* Description */}

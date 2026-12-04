@@ -29,6 +29,16 @@ const revisionJoins = {
   portfolio: Prisma.sql`FROM "public"."PortfolioProject" p JOIN "public"."PortfolioRevision" r ON r."projectId" = p."id"`,
 };
 
+/** The current revision's content date stays stable while an unpublished draft is edited. */
+export function readListedRevisionDates(kind: 'products' | 'solutions') {
+  return prisma.$queryRaw<{ slug: string; lastModified: Date }[]>`
+    SELECT COALESCE(NULLIF(p."slug", ''), p."id") AS "slug", r."createdAt" AS "lastModified"
+    ${revisionJoins[kind]}
+    WHERE NOT p."isDraft" AND p."isListed" AND p."contentMode" = 'HTML'
+      AND r."id" = p."publishedRevisionId"
+  `;
+}
+
 function currentPublication(kind: PublishedKind, address: string) {
   const match = kind === 'products'
     ? Prisma.sql`(p."slug" = ${address} OR p."id" = ${address})`

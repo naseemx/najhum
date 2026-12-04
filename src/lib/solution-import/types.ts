@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export const MAX_UPLOAD = 4 * 1024 * 1024;
 export const MAX_EXPANDED = 40 * 1024 * 1024;
+export const MAX_RELATED_ARTICLES = 3;
 export const metadataSchema = z.object({
   title: z.string().trim().min(1).max(200),
   slug: z.string().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -16,6 +17,8 @@ export const metadataSchema = z.object({
   modelCode: z.string().trim().max(100).optional(),
   categoryIds: z.array(z.string().max(100)).max(50).optional(),
   filterOptionIds: z.array(z.string().max(100)).max(200).optional(),
+  relatedArticleIds: z.array(z.string().trim().min(1).max(100))
+    .max(MAX_RELATED_ARTICLES).refine(ids => new Set(ids).size === ids.length, 'Choose each article once.').optional(),
   relatedProductIds: z.array(z.string().max(100)).max(12).optional(),
   brochureUrl: z.string().max(2000).refine(value=>!value||/^https:\/\/|^\/(?!\/)/.test(value),'Use an HTTPS or site-relative PDF URL.').optional(),
   highlights: z.array(z.string().trim().max(120)).max(4).optional(),

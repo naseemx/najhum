@@ -17,7 +17,7 @@ export default function SensorHub() {
     <div className={"eb rv"} data-hub={""}>
     <button type={"button"} className={"eb-n t" + (connected.includes(0) ? ' on' : '')} data-hub-i={"0"} aria-pressed={connected.includes(0)} data-v={"3.4 °C"} data-name={"Cold room temperature"} onClick={() => toggle(0, "Cold room temperature")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/h-th.webp"} alt={""} width={"667"} height={"700"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/h-th.webp"} alt={"Najhum NTH-300 wireless temperature and humidity sensor"} width={"667"} height={"700"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Cold room temperature"}</b>
@@ -37,7 +37,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n t" + (connected.includes(1) ? ' on' : '')} data-hub-i={"1"} aria-pressed={connected.includes(1)} data-v={"68%"} data-name={"Water tank level"} onClick={() => toggle(1, "Water tank level")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/x-level.webp"} alt={""} width={"330"} height={"243"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/x-level.webp"} alt={"Tank level sensors with a remote antenna"} width={"330"} height={"243"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Water tank level"}</b>
@@ -57,7 +57,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n t" + (connected.includes(2) ? ' on' : '')} data-hub-i={"2"} aria-pressed={connected.includes(2)} data-v={"Standby · 412 h"} data-name={"Generator & machine data"} onClick={() => toggle(2, "Generator & machine data")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/x-ctrl.webp"} alt={""} width={"420"} height={"222"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/x-ctrl.webp"} alt={"IoTRICs controller with Ethernet and terminal connections"} width={"420"} height={"222"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Generator & machine data"}</b>
@@ -77,7 +77,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n t" + (connected.includes(3) ? ' on' : '')} data-hub-i={"3"} aria-pressed={connected.includes(3)} data-v={"Running · 14 A"} data-name={"Pump & motor control"} onClick={() => toggle(3, "Pump & motor control")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/e-act.webp"} alt={""} width={"525"} height={"560"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/e-act.webp"} alt={"DIN-rail actuator with a display and wired terminals"} width={"525"} height={"560"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Pump & motor control"}</b>
@@ -165,7 +165,7 @@ export default function SensorHub() {
     </i>
     <button type={"button"} className={"eb-n b" + (connected.includes(4) ? ' on' : '')} data-hub-i={"4"} aria-pressed={connected.includes(4)} data-v={"62% · 1,240 L"} data-name={"Fuel level"} onClick={() => toggle(4, "Fuel level")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/e-fuelsensor.webp"} alt={""} width={"560"} height={"507"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/e-fuelsensor.webp"} alt={"Fuel sensor with a wired probe"} width={"560"} height={"507"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Fuel level"}</b>
@@ -185,7 +185,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n b" + (connected.includes(5) ? ' on' : '')} data-hub-i={"5"} aria-pressed={connected.includes(5)} data-v={"Dry"} data-name={"Leak detection"} onClick={() => toggle(5, "Leak detection")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/e-leak.webp"} alt={""} width={"520"} height={"306"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/e-leak.webp"} alt={"Water leak detection mat connected to a wireless sensor"} width={"520"} height={"306"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Leak detection"}</b>
@@ -205,7 +205,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n b" + (connected.includes(6) ? ' on' : '')} data-hub-i={"6"} aria-pressed={connected.includes(6)} data-v={"12 tracked"} data-name={"Asset tracking"} onClick={() => toggle(6, "Asset tracking")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/e-tag.webp"} alt={""} width={"285"} height={"520"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/e-tag.webp"} alt={"Asset tracker in an enclosure with mounting tabs"} width={"285"} height={"520"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Asset tracking"}</b>
@@ -225,7 +225,7 @@ export default function SensorHub() {
     </button>
     <button type={"button"} className={"eb-n b" + (connected.includes(7) ? ' on' : '')} data-hub-i={"7"} aria-pressed={connected.includes(7)} data-v={"26 °C · CO₂ 620 ppm"} data-name={"Greenhouse climate"} onClick={() => toggle(7, "Greenhouse climate")}>
     <span className={"eb-img"}>
-    <Image src={"/images/cropifai/redesign/e-iaq.webp"} alt={""} width={"494"} height={"560"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image src={"/images/cropifai/redesign/e-iaq.webp"} alt={"Najhum air quality monitor with a display for readings"} width={"494"} height={"560"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </span>
     <span className={"eb-t"}>
     <b>{"Greenhouse climate"}</b>

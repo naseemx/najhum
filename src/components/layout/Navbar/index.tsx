@@ -85,7 +85,7 @@ export default function Navbar() {
             aria-label={siteConfig.name}
           >
             <Image
-              src="/logo/logo.png"
+              src={siteConfig.logoPath}
               alt={siteConfig.name}
               width={160}
               height={53}

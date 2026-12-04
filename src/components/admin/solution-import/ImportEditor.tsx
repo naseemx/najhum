@@ -6,6 +6,7 @@ import {ArrowLeft,ArrowRight,Check,CheckCircle2,AlertCircle,Upload,FileCode2,X,S
 import {metadataSchema,MAX_UPLOAD,type ImportedDocument,type ImportMetadata} from '@/lib/solution-import/types';
 import {classificationLabels} from '@/lib/solution-classification';
 import ImageField from './ImageField';
+import RelatedArticlePicker, { type ArticleOption } from './RelatedArticlePicker';
 import WebsiteListingControl from '@/components/admin/WebsiteListingControl';
 import {ProductClassification,ProductDownloads} from '@/components/admin/products/ProductFields';
 import styles from './ImportEditor.module.css';
@@ -17,7 +18,7 @@ const icons=['snowflake','building','factory','bolt','leaf','warehouse'];
 const slugify=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 type Edit={file?:File;alt?:string;previewUrl?:string};
 
-export default function ImportEditor({initialSession,kind='solutions'}:{initialSession?:ImportSession;kind?:'solutions'|'portfolio'|'products'}){
+export default function ImportEditor({initialSession,kind='solutions',articles=null}:{initialSession?:ImportSession;kind?:'solutions'|'portfolio'|'products';articles?:ArticleOption[]|null}){
  const portfolio=kind==='portfolio',product=kind==='products',adminRoot=`/admin/${kind}`,apiRoot=`/api/admin/${kind}`,publicRoot=`/${kind}`;
  const router=useRouter();const [session,setSession]=useState(initialSession),[meta,setMeta]=useState<ImportMetadata>(initialSession?.document?.metadata||initialSession?.metadata||blank);
  const [step,setStep]=useState(0),[files,setFiles]=useState<File[]>([]),[assetEdits,setAssetEdits]=useState<Record<string,Edit>>({});
@@ -120,6 +121,7 @@ export default function ImportEditor({initialSession,kind='solutions'}:{initialS
     <label className={styles.field}>Social image alt text<input value={meta.socialImageAlt} maxLength={200} onChange={e=>update('socialImageAlt',e.target.value)} placeholder="Describe what the social share image shows"/></label>
    </div><ImageField label="Social share image" help="For WhatsApp, LinkedIn and other link previews. Upload any suitable image and crop it to 1200 × 630." value={meta.socialImage} onChange={url=>update('socialImage',url)} onError={setError} disabled={busy} onBusy={setBusy} social/></div>
     {!product&&<>    <div className={styles.subheading}><div><h3>Platforms</h3><p>{portfolio?'Tag the platforms used in this project for portfolio filtering.':'Choose the platform pages where this solution should appear.'}</p></div></div><div className={styles.platforms}>{(['iotrics','evoltics','cropifai'] as const).map((platform,i)=><label key={platform}><input type="checkbox" checked={meta.platforms.includes(platform)} onChange={e=>update('platforms',e.target.checked?[...meta.platforms,platform]:meta.platforms.filter(p=>p!==platform))}/>{['IoTRICs','EVOLTICS','cropifAI'][i]}</label>)}</div></>}
+    {kind==='solutions'&&<RelatedArticlePicker articles={articles} selected={meta.relatedArticleIds ?? []} disabled={busy} onChange={ids=>update('relatedArticleIds',ids)} />}
     {product&&<ProductDownloads value={meta} id={session?.id} disabled={busy} onError={setError} onBusy={setBusy} onChange={value=>{setMeta(value);invalidate();}}/>}
 
    </div>}

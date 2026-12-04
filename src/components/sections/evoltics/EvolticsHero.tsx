@@ -10,13 +10,22 @@ import { evolticsContent } from "@/content/evoltics";
 import { HERO_VIDEOS } from "@/config/videos";
 import ClientMarquee, { ClientLogo } from "@/components/ui/ClientMarquee";
 
-const evolticsLogos: ClientLogo[] = [1, 2, 3, 4, 5, 6].map((num) => ({
-  name: `Trusted Partner ${num}`,
-  src: `/logo/evoltics/${num}.png`,
+const evolticsLogos: ClientLogo[] = [
+  "Al Rostamani Group",
+  "Expo Village",
+  "Gargash",
+  "Emirates Sports",
+  "Bloom Heights",
+  "Al Mulla Group",
+].map((name, index) => ({
+  name,
+  src: `/logo/evoltics/${index + 1}.png`,
   className: "max-h-8 max-w-[130px]",
 }));
 
-export default function EvolticsHero() {
+import type { HeroHeading } from "@/lib/site-seo/schema";
+
+export default function EvolticsHero({ heading, headingAccent }: HeroHeading) {
   const { hero } = evolticsContent;
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -58,9 +67,9 @@ export default function EvolticsHero() {
           className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6 font-display text-white normal-case"
           style={{ textTransform: "none" }}
         >
-          {hero.title.line1} <br className="hidden sm:block" />
+          {heading || hero.title.line1} <br className="hidden sm:block" />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] via-blue-400 to-blue-200">
-            {hero.title.line2}
+            {headingAccent || hero.title.line2}
           </span>
         </motion.h1>
 

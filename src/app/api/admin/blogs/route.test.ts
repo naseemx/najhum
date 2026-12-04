@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), create: vi.fn(), find: vi.fn(), update: vi.fn(), remove: vi.fn(), tx: vi.fn(), refresh: vi.fn() }));
+const mocks = vi.hoisted(() => ({ auth: vi.fn(), create: vi.fn(), find: vi.fn(), update: vi.fn(), remove: vi.fn(), tx: vi.fn(), refresh: vi.fn(), refreshTag: vi.fn() }));
 vi.mock('@/lib/auth/require-admin', () => ({ requireAdmin: mocks.auth, requireSameOrigin: vi.fn() }));
-vi.mock('next/cache', () => ({ revalidatePath: mocks.refresh }));
+vi.mock('next/cache', () => ({ revalidatePath: mocks.refresh, revalidateTag: mocks.refreshTag }));
 vi.mock('@/lib/db/prisma', () => ({ prisma: { blogPost: { create: mocks.create, findUniqueOrThrow: mocks.find, update: mocks.update, delete: mocks.remove }, $transaction: mocks.tx } }));
 import { POST } from './route';
 import { PUT, DELETE } from './[id]/route';
@@ -47,5 +47,6 @@ describe('authenticated article management', () => {
         expect((await DELETE(request('DELETE'), context)).status).toBe(204);
         expect(mocks.remove).toHaveBeenCalledWith({ where: { id: 'post-1' } });
         expect(mocks.refresh).toHaveBeenCalledWith('/blogs/removed');
+        expect(mocks.refreshTag).toHaveBeenCalledWith('solution-related-articles', { expire: 0 });
     });
 });

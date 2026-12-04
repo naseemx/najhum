@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { siteConfig } from '@/config/site';
-import { pageSeo } from '@/content/page-seo';
 import { emptyPage, type PageOverrides, type SeoSettings } from '@/lib/site-seo/schema';
 import { sitemapSelectionXml } from '@/lib/site-seo/xml';
 
@@ -12,21 +11,27 @@ const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text
 
 type Props = {
   settings: SeoSettings;
+  fixedPages: { path: string; label: string; title: string; description: string; heading: string; headingAccent: string }[];
   automaticXml: string;
   automaticCount: number;
 };
 
-export default function SeoSettingsForm({ settings, automaticXml, automaticCount }: Props) {
+export default function SeoSettingsForm({ settings, fixedPages, automaticXml, automaticCount }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState(settings);
   const [custom, setCustom] = useState(settings.sitemapPaths !== null);
   const [xml, setXml] = useState(() => settings.sitemapPaths ? sitemapSelectionXml(settings.sitemapPaths) : automaticXml);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error: boolean }>();
-  const home = draft.pages['/'] ?? emptyPage;
+  const [pageIndex, setPageIndex] = useState(0);
+  const page = fixedPages[pageIndex];
+  const overrides = draft.pages[page.path] ?? emptyPage;
 
-  function updateHome(change: Partial<PageOverrides>) {
-    setDraft(current => ({ ...current, pages: { ...current.pages, '/': { ...home, ...change } } }));
+  function updatePage(change: Partial<PageOverrides>) {
+    setDraft(current => ({
+      ...current,
+      pages: { ...current.pages, [page.path]: { ...(current.pages[page.path] ?? emptyPage), ...change } },
+    }));
     setNotice(undefined);
   }
 
@@ -96,15 +101,34 @@ export default function SeoSettingsForm({ settings, automaticXml, automaticCount
         </section>
 
         <section className={panel}>
-          <h2 className="text-lg font-semibold">Homepage and site defaults</h2>
+          <h2 className="text-lg font-semibold">Home, About and platform pages</h2>
           <label className="block space-y-1 text-sm font-medium">
-            <span>Homepage SEO title</span>
-            <input className={input} placeholder={`${pageSeo.home.title} | ${siteConfig.shortName}`} value={home.title} maxLength={200} onChange={e => updateHome({ title: e.target.value })} />
+            <span>Page</span>
+            <select className={input} value={pageIndex} onChange={e => setPageIndex(Number(e.target.value))}>
+              {fixedPages.map((item, index) => <option key={item.path} value={index}>{item.label}</option>)}
+            </select>
+          </label>
+          <p className="text-sm text-slate-600">Leave a field blank to use the page default. Both heading fields appear together in the visible H1.</p>
+          <label className="block space-y-1 text-sm font-medium">
+            <span>SEO title</span>
+            <input className={input} placeholder={page.title} value={overrides.title} maxLength={200} onChange={e => updatePage({ title: e.target.value })} />
           </label>
           <label className="block space-y-1 text-sm font-medium">
-            <span>Homepage meta description</span>
-            <textarea className={input} placeholder={pageSeo.home.description} value={home.description} rows={3} maxLength={300} onChange={e => updateHome({ description: e.target.value })} />
+            <span>Meta description</span>
+            <textarea className={input} placeholder={page.description} value={overrides.description} rows={3} maxLength={300} onChange={e => updatePage({ description: e.target.value })} />
           </label>
+          <label className="block space-y-1 text-sm font-medium">
+            <span>Page heading (H1)</span>
+            <input className={input} placeholder={page.heading} value={overrides.heading ?? ''} maxLength={200} onChange={e => updatePage({ heading: e.target.value })} />
+          </label>
+          <label className="block space-y-1 text-sm font-medium">
+            <span>Highlighted heading text</span>
+            <input className={input} placeholder={page.headingAccent} value={overrides.headingAccent ?? ''} maxLength={200} onChange={e => updatePage({ headingAccent: e.target.value })} />
+          </label>
+        </section>
+
+        <section className={panel}>
+          <h2 className="text-lg font-semibold">Site defaults</h2>
           <label className="block space-y-1 text-sm font-medium">
             <span>Fallback social image URL</span>
             <input className={input} placeholder={siteConfig.ogImage} value={draft.defaultSocialImage} maxLength={2000} onChange={e => setDraft(current => ({ ...current, defaultSocialImage: e.target.value }))} />

@@ -4,15 +4,16 @@ const m=vi.hoisted(()=>({solution:{findUnique:vi.fn(),findUniqueOrThrow:vi.fn(),
 vi.mock('@/lib/db/prisma',()=>({prisma:{solution:m.solution,solutionRevision:m.revision,$transaction:m.transaction}}));
 vi.mock('./storage-cleanup',()=>({cleanUnusedImportAssets:m.cleanup}));
 import {saveImport,publishImport} from './server';
-const doc:ImportedDocument={schemaVersion:1,html:'<h1>Cold</h1>',css:'',scripts:[],metadata:metadataSchema.parse({title:'Cold',slug:'cold-storage',seoTitle:'Cold SEO',productIds:['door']}),assets:[],warnings:[],sourceName:'page.html',checksum:'test'};
+const doc:ImportedDocument={schemaVersion:1,html:'<h1>Cold</h1>',css:'',scripts:[],metadata:metadataSchema.parse({title:'Cold',slug:'cold-storage',seoTitle:'Cold SEO',productIds:['door'],relatedArticleIds:['cold-chain-article']}),assets:[],warnings:[],sourceName:'page.html',checksum:'test'};
 beforeEach(()=>{vi.resetAllMocks();m.transaction.mockImplementation(fn=>fn({solution:m.solution,solutionRevision:m.revision}));m.solution.findUnique.mockResolvedValue({id:'solution',slug:'old',publishedRevisionId:'live'});m.solution.findUniqueOrThrow.mockResolvedValue({id:'solution',slug:'old',publishedRevisionId:'live'});m.revision.findFirst.mockResolvedValue(null);m.revision.findMany.mockResolvedValue([]);m.revision.create.mockResolvedValue({id:'draft',number:2});m.cleanup.mockResolvedValue(undefined);});
 it('replaces the previous working draft while leaving the live page untouched',async()=>{
  m.revision.findFirst.mockResolvedValue({id:'old-draft',number:1});m.revision.findMany.mockResolvedValue([{id:'old-draft',document:doc}]);
  await saveImport('solution',doc,'admin','old-draft');
- expect(m.revision.findMany).toHaveBeenCalledWith({where:{solutionId:'solution',id:{notIn:['live']}}});
+ expect(m.revision.findMany).toHaveBeenCalledWith({where:{solutionId:'solution',id:{notIn:['live']}},select:{id:true,document:true}});
  expect(m.revision.deleteMany).toHaveBeenCalledWith({where:{id:{in:['old-draft']}}});
- expect(m.solution.update).toHaveBeenCalledWith({where:{id:'solution'},data:{updatedAt:expect.any(Date)}});expect(m.cleanup).toHaveBeenCalledWith([doc]);
- expect(m.revision.create.mock.calls[0][0].data.document.metadata.productIds).toEqual([]);
+ expect(m.solution.update).toHaveBeenCalledWith({where:{id:'solution'},data:{updatedAt:expect.any(Date)},select:{id:true}});expect(m.cleanup).toHaveBeenCalledWith([doc]);
+ expect(m.transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'Serializable', timeout: 15_000 });
+ expect(m.revision.create.mock.calls[0][0].data.document.metadata).toMatchObject({productIds:[],relatedArticleIds:['cold-chain-article']});
 });
 it('rejects stale draft saves before replacing any content',async()=>{m.revision.findFirst.mockResolvedValue({id:'newer',number:2});await expect(saveImport('solution',doc,'admin','older')).rejects.toThrow('newer draft');expect(m.revision.create).not.toHaveBeenCalled();expect(m.revision.deleteMany).not.toHaveBeenCalled();});
 it('does not publish a document belonging to another solution',async()=>{await expect(publishImport('solution','other')).rejects.toThrow();expect(m.solution.update).not.toHaveBeenCalled();});

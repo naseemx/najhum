@@ -1,4 +1,5 @@
 "use client";
+import { siteConfig } from '@/config/site';
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -65,7 +66,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="flex h-18 shrink-0 items-center justify-between gap-3 border-b border-slate-200/60 bg-white/90 px-4 sm:px-7 lg:px-9">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={isSidebarOpen} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 focus-visible:outline-2 focus-visible:outline-primary lg:hidden"><Menu size={20} /></button>
-            <Link href="/admin/dashboard" aria-label="Najhum admin home" className="lg:hidden"><Image src="/logo/logo.png" alt="Najhum" width={116} height={39} className="h-7 w-auto" /></Link>
+            <Link href="/admin/dashboard" aria-label="Najhum admin home" className="lg:hidden"><Image src={siteConfig.logoPath} alt="Najhum" width={116} height={39} className="h-7 w-auto" /></Link>
             <div className="hidden items-center gap-2 text-xs sm:flex"><span className="text-slate-400">Workspace</span><ChevronRight size={13} className="text-slate-300" aria-hidden="true" /><span className="font-medium text-slate-600">{pageLabel}</span></div>
           </div>
           <Link href="/" className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-50 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"><span className="hidden sm:inline">View website</span><span className="sm:hidden">Website</span><ArrowUpRight size={16} aria-hidden="true" /></Link>

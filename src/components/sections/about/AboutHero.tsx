@@ -6,7 +6,9 @@ import { ArrowRight, ChevronRight, Activity, Globe2, Cpu, BarChart3 } from "luci
 import { aboutContent } from "@/content/about";
 import { HERO_VIDEOS } from "@/config/videos";
 
-export default function AboutHero() {
+import type { HeroHeading } from "@/lib/site-seo/schema";
+
+export default function AboutHero({ heading, headingAccent }: HeroHeading) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { hero } = aboutContent;
 
@@ -47,8 +49,8 @@ export default function AboutHero() {
       <div className="container mx-auto px-6 relative z-10 flex-1 flex flex-col justify-center py-12 md:py-16">
         <div className="max-w-4xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black font-display text-white mb-6 leading-[1.1] tracking-tight">
-            {hero.titlePart1} <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-primary-hover">{hero.titlePart2}</span>
+            {heading || hero.titlePart1} <br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-primary-hover">{headingAccent || hero.titlePart2}</span>
           </h1>
           
           <p className="text-base md:text-xl text-neutral-300 mb-8 max-w-2xl font-medium leading-relaxed">

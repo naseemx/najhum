@@ -1,4 +1,4 @@
-import { managedPageMetadata } from '@/lib/site-seo/server';
+import { applyFixedPageCopy, getFixedPageOverrides, managedPageMetadata } from '@/lib/site-seo/server';
 import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
@@ -22,16 +22,18 @@ import {poppins} from "@/styles/fonts";
 
 export async function generateMetadata() { return managedPageMetadata(pageSeo.evoltics); }
 
-export default function EvolticsPage() {
+export default async function EvolticsPage() {
+  const overrides = await getFixedPageOverrides(pageSeo.evoltics.path);
+
   return (
-    <><StructuredData data={pageSchema(pageSeo.evoltics, pageSections.evoltics, { "@type": "SoftwareApplication", name: "EVOLTICS", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: pageSeo.evoltics.path, provider: { "@type": "Organization", name: "Najhum Technologies LLC" } })} /><div
+    <><StructuredData data={pageSchema(applyFixedPageCopy(pageSeo.evoltics, overrides), pageSections.evoltics, { "@type": "SoftwareApplication", name: "EVOLTICS", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: pageSeo.evoltics.path, provider: { "@type": "Organization", name: "Najhum Technologies LLC" } })} /><div
       className={`flex flex-col w-full ${poppins.variable} ${poppins.className}`}
       style={{
         '--font-display': 'var(--font-poppins-base)',
         '--font-sans': 'var(--font-poppins-base)',
       } as React.CSSProperties}
     >
-      <EvolticsHero />
+      <EvolticsHero heading={overrides?.heading} headingAccent={overrides?.headingAccent} />
       <EvolticsAbout />
       <EvolticsSolutions />
       <EvolticsComparison />

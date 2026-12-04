@@ -9,17 +9,17 @@ import type { ImportedDocument } from './types';
 export async function saveImport(id:string|undefined,document:ImportedDocument,actor:string,baseRevisionId?:string) {
   document={...document,metadata:{...document.metadata,productIds:[]}};
   const result=await prisma.$transaction(async tx=>{
-    let solution=id?await tx.solution.findUnique({where:{id}}):null;
+    let solution=id?await tx.solution.findUnique({where:{id},select:{id:true,publishedRevisionId:true}}):null;
     if(id&&!solution)throw apiErrors.notFound();
-    if(!solution)solution=await tx.solution.create({data:{title:document.metadata.title,slug:document.metadata.slug,contentMode:'HTML',isDraft:true}});
-    const latest=await tx.solutionRevision.findFirst({where:{solutionId:solution.id},orderBy:{number:'desc'}});
+    if(!solution)solution=await tx.solution.create({data:{title:document.metadata.title,slug:document.metadata.slug,contentMode:'HTML',isDraft:true},select:{id:true,publishedRevisionId:true}});
+    const latest=await tx.solutionRevision.findFirst({where:{solutionId:solution.id},orderBy:{number:'desc'},select:{id:true,number:true}});
     if((latest?.id||'')!==(baseRevisionId||''))throw apiErrors.conflict('Another administrator saved a newer draft. Reload before saving.');
-    const obsolete=await tx.solutionRevision.findMany({where:{solutionId:solution.id,id:{notIn:solution.publishedRevisionId?[solution.publishedRevisionId]:[]}}});
-    const revision=await tx.solutionRevision.create({data:{solutionId:solution.id,number:(latest?.number||0)+1,document:document as unknown as Prisma.InputJsonValue,createdBy:actor}});
-    await tx.solutionRevision.deleteMany({where:{id:{in:obsolete.map(row=>row.id)}}});
-    await tx.solution.update({where:{id:solution.id},data:{updatedAt:new Date()}});
+    const obsolete=await tx.solutionRevision.findMany({where:{solutionId:solution.id,id:{notIn:solution.publishedRevisionId?[solution.publishedRevisionId]:[]}},select:{id:true,document:true}});
+    const revision=await tx.solutionRevision.create({data:{solutionId:solution.id,number:(latest?.number||0)+1,document:document as unknown as Prisma.InputJsonValue,createdBy:actor},select:{id:true,number:true}});
+    if(obsolete.length)await tx.solutionRevision.deleteMany({where:{id:{in:obsolete.map(row=>row.id)}}});
+    await tx.solution.update({where:{id:solution.id},data:{updatedAt:new Date()},select:{id:true}});
     return {id:solution.id,revisionId:revision.id,number:revision.number,obsolete:obsolete.map(row=>row.document as unknown as ImportedDocument)};
-  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable});
+  },{isolationLevel:Prisma.TransactionIsolationLevel.Serializable,timeout:15_000});
   await cleanUnusedImportAssets(result.obsolete).catch(error=>console.error('Unused solution media cleanup failed',error));
   return {id:result.id,revisionId:result.revisionId,number:result.number};
 }

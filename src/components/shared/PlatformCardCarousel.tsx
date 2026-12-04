@@ -11,6 +11,7 @@ export interface PlatformCarouselItem {
   title: string;
   description?: string | null;
   imageUrl?: string | null;
+  imageAlt?: string;
   imagePlaceholder?: string;
   href: string;
 }
@@ -67,9 +68,10 @@ export default function PlatformCardCarousel({ items, title, description, itemLa
     <div id={id} ref={track} role="group" aria-label={`Swipe to explore ${itemLabel}s`} tabIndex={0} onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1); } }} className="platform-card-track flex gap-6 lg:gap-8 px-6 lg:px-16 py-2 md:py-6 lg:py-12 overflow-x-auto overflow-y-hidden snap-x snap-mandatory w-full scroll-smooth focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2" style={{ scrollbarWidth: 'none' }}>
       {items.map((item, index) => <article key={item.id} className={cn('w-[min(280px,calc(100vw-48px))] md:w-[320px] lg:w-[340px] shrink-0 group snap-center', items.length > 1 && (index % 2 === 0 ? 'lg:-translate-y-8' : 'lg:translate-y-8'))}>
         <div className="bg-background rounded-3xl border border-border overflow-hidden h-[400px] md:h-[440px] lg:h-[480px] flex flex-col group-hover:border-primary/40 group-hover:shadow-xl transition-all duration-300">
-          <Link href={item.href} tabIndex={-1} aria-hidden="true" className={cn('h-[55%] w-full relative overflow-hidden border-b border-border/40 shrink-0', item.imagePlaceholder || 'bg-slate-50')}>
-            {item.imageUrl ? <Image src={item.imageUrl} alt="" fill unoptimized sizes="(min-width:1024px) 340px, 320px" className={cn('transition-transform duration-300 group-hover:scale-105', imageFit === 'cover' ? 'object-cover' : 'object-contain p-10')}/> : <div className="h-full grid place-items-center text-xs font-semibold uppercase tracking-widest text-muted">{itemLabel === 'product' ? 'Product image' : 'Connected solution'}</div>}
-          </Link>
+          <div className={cn('h-[55%] w-full relative overflow-hidden border-b border-border/40 shrink-0', item.imagePlaceholder || 'bg-slate-50')}>
+            {item.imageUrl ? <Image src={item.imageUrl} alt={item.imageAlt ?? ''} fill unoptimized sizes="(min-width:1024px) 340px, 320px" className={cn('transition-transform duration-300 group-hover:scale-105', imageFit === 'cover' ? 'object-cover' : 'object-contain p-10')}/> : <div aria-hidden="true" className="h-full grid place-items-center text-xs font-semibold uppercase tracking-widest text-muted">{itemLabel === 'product' ? 'Product image' : 'Connected solution'}</div>}
+            <Link href={item.href} tabIndex={-1} aria-hidden="true" className="absolute inset-0" />
+          </div>
           <div className="flex-1 min-h-0 p-5 md:p-6 flex flex-col bg-background">
             <h3 className="text-base lg:text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug"><Link href={item.href}>{item.title}</Link></h3>
             <p className="text-xs lg:text-sm text-muted leading-relaxed line-clamp-3">{item.description}</p>

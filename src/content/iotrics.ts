@@ -1,10 +1,10 @@
 export const iotricsContent = {
   hero: {
     title: {
-      line1: "SMARTER CONNECTED",
-      line2: "OPERATIONS"
+      line1: "IoTRICs:",
+      line2: "the AI-powered industrial IoT platform."
     },
-    description: "IoTRICs connects your physical assets, sensors, and infrastructure to a unified IoT platform—delivering real-time visibility, intelligent alerts, and actionable insights to help you operate smarter and more efficiently.",
+    description: "Connect any sensor, meter or controller. See it live, then let machine learning forecast levels and energy, flag anomalies and warn of equipment wear.",
     cta: {
       primary: "Explore IoTRICs"
     },

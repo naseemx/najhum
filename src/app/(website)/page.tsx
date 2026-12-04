@@ -1,4 +1,4 @@
-import { managedPageMetadata } from '@/lib/site-seo/server';
+import { applyFixedPageCopy, getFixedPageOverrides, managedPageMetadata } from '@/lib/site-seo/server';
 import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
@@ -16,10 +16,12 @@ import Cta from "@/components/sections/home/Cta";
 
 export async function generateMetadata() { return managedPageMetadata(pageSeo.home); }
 
-export default function Home() {
+export default async function Home() {
+  const overrides = await getFixedPageOverrides(pageSeo.home.path);
+
   return (
-    <><StructuredData data={pageSchema(pageSeo.home, pageSections.home)} /><div className="flex flex-col w-full">
-      <Hero />
+    <><StructuredData data={pageSchema(applyFixedPageCopy(pageSeo.home, overrides), pageSections.home)} /><div className="flex flex-col w-full">
+      <Hero heading={overrides?.heading} headingAccent={overrides?.headingAccent} />
       {/* Scroll Container */}
       <div className="relative z-10 bg-white">
         <About />

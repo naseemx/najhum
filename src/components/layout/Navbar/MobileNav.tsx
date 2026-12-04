@@ -1,5 +1,6 @@
 "use client";
 
+import { siteConfig } from '@/config/site';
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import FocusLock from "react-focus-lock";
@@ -28,7 +29,7 @@ export function MobileNav({ onSearch, solutions = [] }: { onSearch: () => void; 
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", escape); window.removeEventListener("resize", resize); };
   }, [isOpen]);
 
-  const logo = <Image src="/logo/logo.png" alt="Najhum" width={130} height={44} priority className="h-8 w-auto object-contain" />;
+  const logo = <Image src={siteConfig.logoPath} alt="Najhum" width={130} height={44} priority className="h-8 w-auto object-contain" />;
   return <>
     <header data-site-header className="fixed top-3.5 sm:top-4 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2.5rem)] max-w-xl z-50 flex items-center justify-between bg-white rounded-full border border-neutral-200 shadow-[0_8px_30px_rgb(0,0,0,0.07)] h-16 pl-6 pr-3">
       <Link href="/" aria-label="Najhum Home">{logo}</Link>

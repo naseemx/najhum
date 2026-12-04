@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMetadata, jsonLdString, pageSchema, seoDescription, listingSeo } from "./seo";
+import { buildMetadata, jsonLdString, pageSchema, listingSeo } from "./seo";
 import { pageSeo } from "@/content/page-seo";
 
 describe("public page SEO",()=>{
@@ -14,9 +14,17 @@ describe("public page SEO",()=>{
     });
     expect(new Set(canonicals).size).toBe(canonicals.length);
   });
-  it("keeps descriptions plain and concise without changing visible copy",()=>{
-    const result=seoDescription('<p>Connected &amp; intelligent monitoring.</p> '+('A useful description of operational infrastructure. '.repeat(8)));
-    expect(result).not.toContain('<');expect(result).toContain('Connected & intelligent monitoring.');expect(result.length).toBeLessThanOrEqual(160);
+  it("preserves full descriptions in metadata and structured data",()=>{
+    const tail = 'A useful description of operational infrastructure. '.repeat(5).trim();
+    const description = '<p>Connected &amp; intelligent monitoring.</p> ' + tail;
+    const expected = 'Connected & intelligent monitoring. ' + tail;
+    const seo = { ...pageSeo.solutions, description };
+    expect(buildMetadata(seo)).toMatchObject({
+      description: expected,
+      openGraph: { description: expected },
+      twitter: { description: expected },
+    });
+    expect(pageSchema(seo)['@graph'][0].description).toBe(expected);
   });
   it("escapes user-authored structured content so it cannot close its script tag",()=>{
     const content={name:'</script><script>alert(1)</script>'};

@@ -8,10 +8,9 @@
 export const homeContent = {
   hero: {
     badge: "",
-    titlePart1: "THE FUTURE OF",
-    titlePart2: "INTELLIGENT",
-    titlePart3: "INFRASTRUCTURE",
-    subheadline: "Unified enterprise IoT, smart EV mobility, and agricultural intelligence platforms engineered to transform mission-critical operations with real-time clarity.",
+    titlePart1: "Connected infrastructure for the UAE:",
+    titlePart2: "industrial IoT, EV charging and smart agriculture.",
+    subheadline: "IoTRICs and cropifAI use AI to forecast what comes next, spot anomalies early and plan maintenance before a failure. EVOLTICS runs your EV charging network.",
     primaryCta: {
       label: "Request a Demo",
       href: "/contact#contact-form"

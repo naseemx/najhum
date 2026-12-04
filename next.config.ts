@@ -16,6 +16,13 @@ if (process.env.R2_PUBLIC_URL) {
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  async headers() {
+    // Change the URL whenever the bytes of a versioned image change.
+    return ["/logo/logo.v1.png", "/og-image.v1.png"].map(source => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
+  },
   async redirects() {
     return [
       { source: "/platforms", destination: "/", permanent: false },
@@ -30,6 +37,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    minimumCacheTTL: 30 * 24 * 60 * 60,
     remotePatterns: [
       ...(r2PublicUrl ? [{
         protocol: r2PublicUrl.protocol.replace(':', '') as 'http' | 'https',

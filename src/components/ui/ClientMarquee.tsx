@@ -106,7 +106,7 @@ export default function ClientMarquee({
             >
               <img
                 src={logo.src}
-                alt={logo.name}
+                alt={idx < logos.length ? logo.name : ""}
                 loading="eager"
                 decoding="async"
                 draggable={false}
@@ -132,7 +132,7 @@ export default function ClientMarquee({
             >
               <img
                 src={logo.src}
-                alt={logo.name}
+                alt=""
                 loading="eager"
                 decoding="async"
                 draggable={false}

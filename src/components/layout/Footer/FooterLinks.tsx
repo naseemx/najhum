@@ -84,7 +84,7 @@ export function FooterLinks() {
             aria-label={siteConfig.name}
           >
             <Image
-              src="/logo/logo.png"
+              src={siteConfig.logoPath}
               alt={siteConfig.name}
               width={180}
               height={50}

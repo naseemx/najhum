@@ -1,4 +1,4 @@
-import { managedPageMetadata } from '@/lib/site-seo/server';
+import { applyFixedPageCopy, getFixedPageOverrides, managedPageMetadata } from '@/lib/site-seo/server';
 import { pageSchema } from '@/lib/seo';
 import {pageSeo} from '@/content/page-seo';
 import {pageSections} from '@/content/page-sections';
@@ -22,11 +22,13 @@ import Questions from '@/components/sections/cropifai/redesign/Questions';
 import Contact from '@/components/sections/cropifai/redesign/Contact';
 
 export async function generateMetadata() { return managedPageMetadata(pageSeo.cropifai); }
-export default function CropifaiPage(){
+export default async function CropifaiPage(){
+  const overrides = await getFixedPageOverrides(pageSeo.cropifai.path);
+
  return <>
-  <StructuredData data={pageSchema(pageSeo.cropifai,pageSections.cropifai,{'@type':'SoftwareApplication',name:'cropifAI',applicationCategory:'BusinessApplication',operatingSystem:'Web',url:pageSeo.cropifai.path,provider:{'@type':'Organization',name:'Najhum Technologies LLC'}})} />
+  <StructuredData data={pageSchema(applyFixedPageCopy(pageSeo.cropifai, overrides),pageSections.cropifai,{'@type':'SoftwareApplication',name:'cropifAI',applicationCategory:'BusinessApplication',operatingSystem:'Web',url:pageSeo.cropifai.path,provider:{'@type':'Organization',name:'Najhum Technologies LLC'}})} />
   <CropifaiFrame>
-   <Hero /><FarmTour /><TrustedSites /><Impact /><Workflow /><HardwareRail /><ValveDemo /><SensorHub />
+   <Hero heading={overrides?.heading} headingAccent={overrides?.headingAccent} /><FarmTour /><TrustedSites /><Impact /><Workflow /><HardwareRail /><ValveDemo /><SensorHub />
    <DashboardDemo /><Intelligence /><Connectivity /><CropExplorer /><WaterCalculator /><Rollout /><Questions /><Contact />
   </CropifaiFrame>
  </>;

@@ -35,6 +35,7 @@ interface AdvantageCardData {
   tag: string;
   badge: string;
   imageSrc: string;
+  imageAlt?: string;
   highlights: string[];
 }
 
@@ -61,6 +62,7 @@ const advantageCards: AdvantageCardData[] = [
     tag: "HARDWARE AGNOSTIC",
     badge: "OCPP 1.6J / 2.0.1",
     imageSrc: "/images/evoltics/card_3.webp",
+    imageAlt: "EV charging station surrounded by logos from several vehicle brands",
     highlights: ["Zero Brand Lock-in", "Multi-Vendor AC & DC", "Direct Firmware Management"]
   },
   {
@@ -69,6 +71,7 @@ const advantageCards: AdvantageCardData[] = [
     tag: "TELEMETRY",
     badge: "SUB-SECOND MONITORING",
     imageSrc: "/images/evoltics/card_4.webp",
+    imageAlt: "EV charging station and monitoring dashboard connected to a cloud platform",
     highlights: ["Live Power Distribution", "Remote Diagnostics & Reset", "Dynamic Load Balancing"]
   },
   {
@@ -77,6 +80,7 @@ const advantageCards: AdvantageCardData[] = [
     tag: "WHITE LABEL",
     badge: "OPERATOR DASHBOARD",
     imageSrc: "/images/evoltics/card_5.webp",
+    imageAlt: "EV charger and operator dashboard beside a custom branding tag",
     highlights: ["Custom Logo & Domain", "Operator Palette", "Unified Driver App"]
   },
   {
@@ -158,7 +162,7 @@ function CardContent({ card, index }: { card: AdvantageCardData, index: number }
         <div className="w-18 h-18 sm:w-22 sm:h-22 md:w-[135px] md:h-[120px] flex items-center justify-center shrink-0">
           <Image
             src={card.imageSrc}
-            alt={card.title}
+            alt={card.imageAlt ?? ""}
             width={150}
             height={125}
             priority={index === 0}

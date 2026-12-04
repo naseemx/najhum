@@ -14,12 +14,10 @@ function escapeXml(value: string) {
 }
 
 export function sitemapPreviewXml(sitemap: MetadataRoute.Sitemap) {
-  const entries = sitemap.flatMap(({ url, lastModified, changeFrequency, priority }) => [
+  const entries = sitemap.flatMap(({ url, lastModified }) => [
     '  <url>',
     `    <loc>${escapeXml(url)}</loc>`,
     ...(lastModified ? [`    <lastmod>${escapeXml(lastModified instanceof Date ? lastModified.toISOString() : lastModified)}</lastmod>`] : []),
-    ...(changeFrequency ? [`    <changefreq>${changeFrequency}</changefreq>`] : []),
-    ...(priority === undefined ? [] : [`    <priority>${priority}</priority>`]),
     '  </url>',
   ]);
   return [xmlHeader, urlset, ...entries, '</urlset>'].join('\n');

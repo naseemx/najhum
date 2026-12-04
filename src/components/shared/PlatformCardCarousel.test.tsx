@@ -6,8 +6,8 @@ import PlatformProductsCarousel from './PlatformProductsCarousel';
 
 describe('shared platform carousel', () => {
   it('keeps product titles, images, and destinations when using the shared layout', () => {
-    const html = renderToStaticMarkup(<PlatformProductsCarousel products={[{id:'charger',name:'AC HOME CHARGER',description:'Home charging',imageUrl:'/images/hardware.webp'}]}/>);
-    expect(html).toContain('AC Home Charger');
+    const html = renderToStaticMarkup(<PlatformProductsCarousel products={[{id:'charger',name:'AC HOME CHARGER',modelCode:'AC-07',description:'Home charging',imageUrl:'/images/hardware.webp'}]}/>);
+    expect(html).toContain('alt="AC Home Charger, model AC-07"');
     expect(html).toContain('/products/ac-home-charger');
     expect(html).toContain('Previous product');
     expect(html).toContain('Next product');

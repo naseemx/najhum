@@ -1,4 +1,4 @@
-import { managedPageMetadata } from '@/lib/site-seo/server';
+import { applyFixedPageCopy, getFixedPageOverrides, managedPageMetadata } from '@/lib/site-seo/server';
 import { pageSchema } from "@/lib/seo";
 import { pageSeo } from "@/content/page-seo";
 import { pageSections } from "@/content/page-sections";
@@ -19,9 +19,11 @@ import PlatformSolutionsServer from "@/components/shared/PlatformSolutionsServer
 
 export async function generateMetadata() { return managedPageMetadata(pageSeo.iotrics); }
 
-export default function IotricsPage() {
+export default async function IotricsPage() {
+  const overrides = await getFixedPageOverrides(pageSeo.iotrics.path);
+
   return (
-    <><StructuredData data={pageSchema(pageSeo.iotrics, pageSections.iotrics, { "@type": "SoftwareApplication", name: "IoTRICs", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: pageSeo.iotrics.path, provider: { "@type": "Organization", name: "Najhum Technologies LLC" } })} /><div className={`flex flex-col w-full ${poppins.className}`}>
+    <><StructuredData data={pageSchema(applyFixedPageCopy(pageSeo.iotrics, overrides), pageSections.iotrics, { "@type": "SoftwareApplication", name: "IoTRICs", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: pageSeo.iotrics.path, provider: { "@type": "Organization", name: "Najhum Technologies LLC" } })} /><div className={`flex flex-col w-full ${poppins.className}`}>
       <style>{`
         .${poppins.className} h1,
         .${poppins.className} h2,
@@ -35,7 +37,7 @@ export default function IotricsPage() {
           font-family: inherit !important;
         }
       `}</style>
-      <IotricsHero />
+      <IotricsHero heading={overrides?.heading} headingAccent={overrides?.headingAccent} />
       <IotricsPipeline />
       <IotricsAbout />
       <IotricsCore />

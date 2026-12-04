@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { getSelectedArticles } from '@/lib/blog/server';
 import { withSiteSeo } from '@/lib/site-seo/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -18,5 +20,19 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function SolutionPage({params}:{params:Promise<{slug:string}>}){
  const result=await published((await params).slug);if(!result)notFound();
  const m=result.document.metadata;
- return <><StructuredData data={pageSchema({title:m.seoTitle,description:m.metaDescription,path:`/solutions/${m.slug}`},[],{'@type':'Service',name:m.title,provider:{'@type':'Organization',name:'Najhum Technologies LLC'}})}/><main className="solution-page min-h-screen pt-20"><PublishedHtml kind="solutions" slug={result.slug} revisionId={result.revisionId} document={result.document}/></main></>;
+ const articles = await getSelectedArticles(m.relatedArticleIds);
+ return <>
+  <StructuredData data={pageSchema({title:m.seoTitle,description:m.metaDescription,path:`/solutions/${m.slug}`},[],{'@type':'Service',name:m.title,provider:{'@type':'Organization',name:'Najhum Technologies LLC'}})} />
+  <main className="solution-page min-h-screen pt-20">
+   <PublishedHtml kind="solutions" slug={result.slug} revisionId={result.revisionId} document={result.document} />
+   {articles.length > 0 && <section aria-labelledby="solution-related-heading" className="mx-auto max-w-5xl border-t border-slate-200 px-6 py-10 sm:px-10">
+    <h2 id="solution-related-heading" className="mb-4 text-xl font-semibold">Related articles</h2>
+    <ul className="list-disc space-y-2 pl-5">
+     {articles.map(article => <li key={article.id}>
+      <Link className="text-primary underline underline-offset-4" href={`/blogs/${article.slug}`} prefetch={false}>{article.title}</Link>
+     </li>)}
+    </ul>
+   </section>}
+  </main>
+ </>;
 }

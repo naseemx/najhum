@@ -4,7 +4,12 @@ import styles from "./OperationsPreview.module.css";
 /** Illustrative platform activity; no live customer data is represented. */
 export default function OperationsPreview({ kind }: { kind: string }) {
   return (
-    <div className={styles.preview} aria-hidden="true">
+    <div
+      className={styles.preview}
+      role={kind === "1" ? "img" : undefined}
+      aria-label={kind === "1" ? "Example live dashboard with a sensor reading trending upward over time." : undefined}
+      aria-hidden={kind === "1" ? undefined : true}
+    >
       {kind === "1" && (
         <>
           <div className={styles.toolbar}>
