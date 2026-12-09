@@ -6,7 +6,7 @@ export default function Contact() {
     <div className={"pf-card rv"}>
     <div className={"pf-l"}>
     <p className={"pd-brand"}>
-    <Image className={"pd-logo"} src={"/images/cropifai/redesign/l-cropifai.webp"} alt={"cropifAI"} width={"372"} height={"188"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image className={"pd-logo"} src={"/logo/cropifai-logo-reversed.svg"} alt={"CropifAI — Sense. Think. Act."} width={424} height={119} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     </p>
     <h2 id={"njcr-h-cta"} className={"pf-h"}>{"Grow more."}<br />
     <span>{"Use less water."}</span>

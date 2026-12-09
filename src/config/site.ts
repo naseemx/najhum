@@ -5,8 +5,9 @@ export const siteConfig = {
   shortName: "Najhum",
   description: "Next Generation Digital Excellence and Sustainable Progress",
   url,
-  logoPath: "/logo/logo.v1.webp",
-  ogImage: `${url}/og-image.v1.png`,
+  logoPath: "/logo/najhum-logo.svg",
+  logoPngPath: "/logo/najhum-logo.png",
+  ogImage: `${url}/og-image.v2.png`,
   contact: {
     email: "info@najhumgroup.com",
     phone: "+971 55 617 7234",

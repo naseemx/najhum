@@ -81,15 +81,18 @@ export default function Navbar() {
           {/* Logo */}
           <Link 
             href="/" 
-            className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm" 
+            className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
             aria-label={siteConfig.name}
           >
             <Image
               src={siteConfig.logoPath}
               alt={siteConfig.name}
-              width={160}
-              height={53}
-              className="h-12 w-auto object-contain transition-all duration-300 drop-shadow-sm"
+              width={140}
+              height={50}
+              className={cn(
+                "h-9 sm:h-10 w-auto object-contain transition-all duration-300",
+                !isScrolled && !solutionDetail && !isLightHero && "brightness-0 invert"
+              )}
             />
           </Link>
 

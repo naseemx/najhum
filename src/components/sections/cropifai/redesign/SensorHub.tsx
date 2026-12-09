@@ -113,7 +113,7 @@ export default function SensorHub() {
     </i>
     <div className={"eb-bar"} aria-live={"polite"}>
     <div className={"eb-id"}>
-    <Image className={"eb-logo"} src={"/images/cropifai/redesign/l-cropifai.webp"} alt={"cropifAI"} width={"372"} height={"188"} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image className={"eb-logo"} src={"/logo/cropifai-logo-reversed-no-tagline.svg"} alt={"CropifAI"} width={424} height={119} loading={"lazy"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     <span className={"eb-live"}>
     <i>
     </i>{"Live"}</span>

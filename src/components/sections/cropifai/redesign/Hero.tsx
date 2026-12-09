@@ -8,7 +8,7 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
     <div className={"wrap pd-g"}>
     <div className={"pd-l"}>
     <p className={"pd-brand rv"}>
-    <Image className={"pd-logo"} src={"/images/cropifai/redesign/l-cropifai.webp"} alt={"cropifAI"} width={"372"} height={"188"} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
+    <Image className={"pd-logo"} src={"/logo/cropifai-logo-reversed.svg"} alt={"CropifAI — Sense. Think. Act."} width={424} height={119} decoding={"async"} sizes={"(max-width: 760px) 60vw, 420px"}/>
     <span className={"pd-by"}>{"by Najhum"}</span>
     </p>
     <h1 id={"njcr-h1"} className={"pd-h rv d1"}>{heading || cropifaiHeading.heading} <br />
