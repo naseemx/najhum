@@ -30,10 +30,11 @@ vi.mock('@/components/blog/BlogArticle', () => ({
 
 import BlogsPage from '@/app/(website)/blogs/page';
 
-it('renders a real HTML link for every public post on the first page, including posts beyond the card grid', async () => {
+it('renders paginated cards on the first page without the All articles link list', async () => {
     const html = renderToStaticMarkup(await BlogsPage({ searchParams: Promise.resolve({}) }));
     expect(html).toContain('href="/blogs?page=2"');
-    for (const post of posts) expect(html).toContain(`href="/blogs/${post.slug}"`);
+    expect(html).toContain('Article 1');
+    expect(html).not.toContain('id="journal-archive-heading"');
 });
 
 it('keeps ordinary pagination links on later pages', async () => {
