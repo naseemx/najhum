@@ -1,8 +1,8 @@
 export const iotricsContent = {
   hero: {
     title: {
-      line1: "IoTRICs:",
-      line2: "the AI-powered industrial IoT platform."
+      line1: "The AI-powered",
+      line2: "industrial IoT platform."
     },
     description: "Connect any sensor, meter or controller. See it live, then let machine learning forecast levels and energy, flag anomalies and warn of equipment wear.",
     cta: {

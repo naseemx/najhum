@@ -41,9 +41,16 @@ export default function IotricsHero({ heading, headingAccent }: HeroHeading) {
       </div>
 
       {/* Main Hero Container */}
-      <div className="container mx-auto px-6 lg:px-16 relative z-10 max-w-5xl flex flex-col items-center text-center mt-auto mb-auto">
+      <div className="container mx-auto px-6 lg:px-16 relative z-10 max-w-5xl flex flex-col items-center text-center pt-6 sm:pt-8 mt-auto mb-auto">
         
-        <div className="mb-6"><PlatformBrand platform="iotrics" /></div>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8 sm:mb-10"
+        >
+          <PlatformBrand platform="iotrics" />
+        </motion.div>
 
         {/* Main Headline */}
         <motion.h1
@@ -52,7 +59,8 @@ export default function IotricsHero({ heading, headingAccent }: HeroHeading) {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-wide leading-[1.1] mb-6 text-white normal-case text-balance"
         >
-          {heading || hero.title.line1} <br className="hidden sm:block" /> <span className="text-blue-400">{headingAccent || hero.title.line2}</span>
+          <span className="sr-only">IoTRICs — </span>
+          {(heading && !/^iotrics:?$/i.test(heading.trim()) ? heading : hero.title.line1)} <br className="hidden sm:block" /> <span className="text-blue-400">{headingAccent || hero.title.line2}</span>
         </motion.h1>
 
         {/* Description */}
