@@ -43,7 +43,7 @@ it("fails closed if Cloudflare is unavailable", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 it("identifies a rejected server secret as a deployment configuration error", async () => {
-  fetchMock.mockResolvedValue(new Response(JSON.stringify({ success: false, "error-codes": ["invalid-input-secret"] })));
+  fetchMock.mockResolvedValue(Response.json({ success: false, "error-codes": ["invalid-input-secret"] }, { status: 400 }));
   expect(await verifyTurnstileToken("token")).toMatchObject({ success: false, errorCodes: ["configuration-error", "invalid-input-secret"] });
 });
 

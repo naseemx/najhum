@@ -6,7 +6,7 @@ vi.mock("@/lib/db/prisma", () => ({ prisma: { customer: { create: mocks.create }
 import { POST } from "./route";
 const valid = { fullName: "Test Person", email: "person@example.test", country: "UAE", industry: "Test", solution: "IoTRICs", goals: "Verification test" };
 const request = (extra: object) => new NextRequest("https://example.test/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...valid, ...extra }) });
-beforeEach(() => { vi.resetAllMocks(); vi.spyOn(console, "log").mockImplementation(() => {}); });
+beforeEach(() => { vi.resetAllMocks(); vi.spyOn(console, "error").mockImplementation(() => {}); });
 afterEach(() => vi.restoreAllMocks());
 it("rejects legacy client-supplied captcha answers without a verified token", async () => {
   mocks.verify.mockResolvedValue({ success: false, error: "Missing token" });
@@ -34,7 +34,27 @@ it("marks an upstream outage as unavailable and keeps the enquiry unsaved", asyn
 it("accepts a submission only after server verification succeeds", async () => {
   mocks.verify.mockResolvedValue({ success: true });
   mocks.create.mockResolvedValue({ id: "test-lead" });
-  expect((await POST(request({ turnstileToken: "verified-token" }))).status).toBe(200);
+  expect((await POST(request({
+    turnstileToken: "verified-token", companyName: " Test Company ", phoneCountryCode: "+971", phone: " 5550000 ",
+  }))).status).toBe(200);
   expect(mocks.verify).toHaveBeenCalledWith("verified-token", undefined);
-  expect(mocks.create).toHaveBeenCalledOnce();
+  expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
+    data: {
+      name: valid.fullName, companyName: "Test Company", email: valid.email, phone: "+971 5550000",
+      country: valid.country, industry: valid.industry, productName: valid.solution, goals: valid.goals,
+      source: "contact_form", verified: true,
+    },
+    select: { id: true },
+  });
+});
+
+it("reports a save failure after successful verification instead of confirming receipt", async () => {
+  mocks.verify.mockResolvedValue({ success: true });
+  mocks.create.mockRejectedValue(new Error("database connection details"));
+
+  const response = await POST(request({ turnstileToken: "verified-token" }));
+  expect(response.status).toBe(500);
+  expect(await response.json()).toEqual({
+    error: "We could not save your enquiry. Please try again, or email info@najhumgroup.com.",
+  });
 });

@@ -74,17 +74,12 @@ export async function verifyTurnstileToken(
         signal: AbortSignal.timeout(4000),
       });
 
-      if (!response.ok) {
-        console.warn("[TURNSTILE_API_ERROR]", { status: response.status, attempt });
-        if (response.status === 408 || response.status >= 500) continue;
-        break;
-      }
+      const data: TurnstileVerifyResponse | null = await response.json().catch(() => null);
+      if (response.ok && data?.success === true) return { success: true };
 
-      const data: TurnstileVerifyResponse = await response.json();
-      if (data.success === true) return { success: true };
+      const codes = Array.isArray(data?.["error-codes"]) ? data["error-codes"] : [];
+      console.warn("[TURNSTILE_VERIFY_FAILED]", { status: response.status, errorCodes: codes, attempt });
 
-      const codes = data["error-codes"] || [];
-      console.warn("[TURNSTILE_VERIFY_FAILED]", { errorCodes: codes, hostname: data.hostname, attempt });
       if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) {
         return {
           success: false,
@@ -92,7 +87,8 @@ export async function verifyTurnstileToken(
           errorCodes: ["configuration-error", ...codes],
         };
       }
-      if (codes.includes("internal-error")) continue;
+      if (response.status === 408 || response.status >= 500 || codes.includes("internal-error")) continue;
+      if (data?.success !== false || (!response.ok && response.status !== 400) || !codes.length) break;
 
       return {
         success: false,

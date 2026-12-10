@@ -98,44 +98,31 @@ export async function POST(request: NextRequest) {
       ? `${phoneCountryCode || "+971"} ${phone.trim()}`
       : "Not provided";
 
-    // Log the contact submission
-    console.log("[CONTACT_FORM_SUBMISSION]", {
-      timestamp: new Date().toISOString(),
-      fullName: fullName.trim(),
-      companyName: companyName?.trim() || "Not provided",
-      email: email.trim(),
-      phone: fullPhoneNumber,
-      country: country.trim(),
-      industry: industry.trim(),
-      solution: solution.trim(),
-      goals: goals.trim(),
+    await prisma.customer.create({
+      data: {
+        name: fullName.trim(),
+        companyName: companyName?.trim() || null,
+        email: email.trim(),
+        phone: fullPhoneNumber,
+        country: country.trim(),
+        industry: industry.trim(),
+        productName: solution.trim(),
+        goals: goals.trim(),
+        source: "contact_form",
+        verified: true,
+      },
+      select: { id: true },
     });
-
-    // Save to database
-    try {
-      await prisma.customer.create({
-        data: {
-          name: fullName.trim(),
-          phone: fullPhoneNumber,
-          email: email.trim(),
-          productName: solution?.trim() || undefined,
-          source: "contact_form",
-          verified: true,
-        },
-      });
-    } catch (dbErr) {
-      console.error("Failed to save contact lead to database:", dbErr);
-    }
 
     return NextResponse.json({
       success: true,
       message: "Thank you for reaching out. Our team has received your enquiry and will respond within 24 hours.",
     });
   } catch (error: unknown) {
-    console.error("[CONTACT_API_ERROR]", error);
-    const errorMessage = error instanceof Error ? error.message : "Internal server error";
+    const code = typeof error === "object" && error && "code" in error ? error.code : undefined;
+    console.error("[CONTACT_API_ERROR]", { name: error instanceof Error ? error.name : "UnknownError", code });
     return NextResponse.json(
-      { error: "Failed to submit enquiry. " + errorMessage },
+      { error: "We could not save your enquiry. Please try again, or email info@najhumgroup.com." },
       { status: 500 }
     );
   }

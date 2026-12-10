@@ -183,6 +183,10 @@ model Customer {
   name        String
   phone       String
   email       String?
+  companyName String?
+  country     String?
+  industry    String?
+  goals       String?
   productName String?
   brochureUrl String?
   source      String   @default("brochure_download")
