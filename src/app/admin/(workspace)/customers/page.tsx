@@ -6,7 +6,6 @@ import {
   Search,
   Download,
   Trash2,
-  Phone,
   FileText,
   Mail,
   ExternalLink,
@@ -22,11 +21,21 @@ interface Customer {
   name: string;
   phone: string;
   email?: string | null;
+  companyName?: string | null;
+  country?: string | null;
+  industry?: string | null;
+  goals?: string | null;
   productName?: string | null;
   brochureUrl?: string | null;
   source: string;
   verified: boolean;
   createdAt: string;
+}
+
+function csvCell(value: string | null | undefined) {
+  const text = value ?? "";
+  const safeText = /^\s*[=+@-]|^[\t\r\n]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
 }
 
 export default function CustomersPage() {
@@ -103,28 +112,33 @@ export default function CustomersPage() {
       return;
     }
 
-    const headers = ["Name", "Phone", "Email", "Source", "Product / Solution", "Brochure URL", "Date"];
+    const headers = [
+      "Name", "Phone", "Email", "Source", "Product / Solution", "Brochure URL", "Date",
+      "Company", "Country", "Industry", "Project Goals",
+    ];
     const rows = filteredCustomers.map((c) => [
-      `"${c.name.replace(/"/g, '""')}"`,
-      `"${c.phone}"`,
-      `"${c.email || ""}"`,
-      `"${c.source === "brochure_download" ? "Brochure Download" : "Contact Enquiry"}"`,
-      `"${(c.productName || "").replace(/"/g, '""')}"`,
-      `"${c.brochureUrl || ""}"`,
-      `"${new Date(c.createdAt).toLocaleString()}"`,
+      c.name,
+      c.phone,
+      c.email,
+      c.source === "brochure_download" ? "Brochure Download" : "Contact Enquiry",
+      c.productName,
+      c.brochureUrl,
+      new Date(c.createdAt).toLocaleString(),
+      c.companyName,
+      c.country,
+      c.industry,
+      c.goals,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
+    const csvContent = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.href = url;
     link.setAttribute("download", `najhum-leads-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
+    URL.revokeObjectURL(url);
     toast.success("Exported leads to CSV");
   };
 
@@ -271,7 +285,7 @@ export default function CustomersPage() {
                   <th className="py-3.5 px-6">Customer</th>
                   <th className="py-3.5 px-6">Phone Number</th>
                   <th className="py-3.5 px-6">Source / Event</th>
-                  <th className="py-3.5 px-6">Product / Brochure</th>
+                  <th className="py-3.5 px-6">Product / Solution</th>
                   <th className="py-3.5 px-6">Date & Time</th>
                   <th className="py-3.5 px-6 text-right">Actions</th>
                 </tr>
@@ -280,6 +294,13 @@ export default function CustomersPage() {
                 {filteredCustomers.map((lead) => {
                   const rawPhone = lead.phone.replace(/[^0-9]/g, "");
                   const whatsappLink = `https://wa.me/${rawPhone}`;
+                  const isContactEnquiry = lead.source === "contact_form";
+                  const enquiryFields = [
+                    ["Company", lead.companyName],
+                    ["Country", lead.country],
+                    ["Industry", lead.industry],
+                    ["Project goals", lead.goals],
+                  ];
 
                   return (
                     <tr key={lead.id} className="hover:bg-slate-50/80 transition-colors">
@@ -298,6 +319,23 @@ export default function CustomersPage() {
                             )}
                           </div>
                         </div>
+                        {isContactEnquiry && (
+                          <details className="mt-2 max-w-sm text-xs">
+                            <summary className="w-fit cursor-pointer rounded font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2">
+                              Enquiry details
+                            </summary>
+                            <dl className="mt-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                              {enquiryFields.map(([label, value]) => (
+                                <div key={label}>
+                                  <dt className="font-semibold text-slate-700">{label}</dt>
+                                  <dd className="mt-0.5 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                                    {value || "Not provided"}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </details>
+                        )}
                       </td>
 
                       {/* Phone Number */}
@@ -306,15 +344,17 @@ export default function CustomersPage() {
                           <span className="font-mono text-slate-800 text-xs font-semibold bg-slate-100 px-2.5 py-1 rounded-md">
                             {lead.phone}
                           </span>
-                          <a
-                            href={whatsappLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Chat on WhatsApp"
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
-                          >
-                            <MessageCircle size={15} />
-                          </a>
+                          {rawPhone && (
+                            <a
+                              href={whatsappLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Chat on WhatsApp"
+                              className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                            >
+                              <MessageCircle size={15} />
+                            </a>
+                          )}
                         </div>
                       </td>
 
@@ -335,7 +375,7 @@ export default function CustomersPage() {
                       <td className="py-4 px-6">
                         {lead.productName ? (
                           <div className="flex items-center gap-1.5">
-                            <span className="text-slate-800 text-xs font-semibold truncate max-w-[180px]">
+                            <span className="max-w-[180px] text-xs font-semibold text-slate-800 [overflow-wrap:anywhere]">
                               {lead.productName}
                             </span>
                             {lead.brochureUrl && (
