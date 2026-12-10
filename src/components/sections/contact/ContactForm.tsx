@@ -6,14 +6,14 @@ import { Select } from "@/design-system/primitives/forms/Select";
 import { Textarea } from "@/design-system/primitives/forms/Textarea";
 import { Label } from "@/design-system/primitives/typography/Label";
 import { Button } from "@/design-system/primitives/actions/Button";
-import { 
-  ShieldCheck, 
-  Clock, 
+import {
+  ShieldCheck,
+  Clock,
   Cpu,
-  Zap, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertCircle, 
+  Zap,
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle,
   Loader2,
   Mail,
   RotateCcw,
@@ -122,7 +122,7 @@ export default function ContactForm() {
 
   return (
     <section aria-label="Contact Form" id="contact-form" className="relative w-full py-16 sm:py-24 lg:py-32 bg-background overflow-hidden scroll-mt-20 sm:scroll-mt-28">
-      
+
       {/* Background Grids & Ambient Effects */}
       <div className="absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-border)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_10%,transparent_100%)]" />
@@ -130,11 +130,11 @@ export default function ContactForm() {
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
       <Container size="xl" className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start max-sm:px-4">
-        
+
         {/* Left Column - Information (Aligned starting height with form box) */}
         <div className="lg:col-span-5 flex flex-col gap-8">
-          
-          <motion.div 
+
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -152,7 +152,7 @@ export default function ContactForm() {
             </p>
           </motion.div>
 
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -160,11 +160,11 @@ export default function ContactForm() {
             className="flex flex-col gap-4 mt-2"
           >
             {formContent.infoCards.map((card, idx) => {
-              const Icon = card.iconName === "ShieldCheck" 
-                ? ShieldCheck 
-                : (card.iconName === "Cpu" 
-                    ? Cpu 
-                    : (card.iconName === "Clock" ? Clock : Zap));
+              const Icon = card.iconName === "ShieldCheck"
+                ? ShieldCheck
+                : (card.iconName === "Cpu"
+                  ? Cpu
+                  : (card.iconName === "Clock" ? Clock : Zap));
               return (
                 <div key={idx} className="flex items-start gap-4 p-5 sm:p-6 bg-surface border border-border rounded-2xl shadow-sm hover:border-primary/30 transition-colors group">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-all text-primary">
@@ -182,7 +182,7 @@ export default function ContactForm() {
         </div>
 
         {/* Right Column - Form Box (Starts at same height as left title) */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -190,7 +190,7 @@ export default function ContactForm() {
           className="lg:col-span-7"
         >
           <div className="bg-surface border border-border rounded-3xl p-4 sm:p-8 md:p-10 lg:p-12 shadow-xl shadow-black/[0.03] relative overflow-hidden">
-            
+
             {/* Subtle glow inside the form card */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -204,7 +204,7 @@ export default function ContactForm() {
                   Enquiry Submitted
                 </h3>
                 <p className="text-muted text-base max-w-md leading-relaxed mb-6">
-                  Thank you, <span className="text-foreground font-semibold">{submittedData?.fullName}</span>. We have received your consultation enquiry and our engineering architects will reach out to you shortly to discuss your project requirements.
+                  Thank you, <span className="text-foreground font-semibold">{submittedData?.fullName}</span>. We have received your consultation enquiry and our team will contact you shortly.
                 </p>
 
                 <div className="p-4 bg-background-alt border border-border rounded-xl text-left w-full max-w-md mb-8 text-xs text-muted space-y-1.5">
@@ -238,7 +238,7 @@ export default function ContactForm() {
             ) : (
               /* Form */
               <form className="flex flex-col gap-5 sm:gap-6 relative z-10" onSubmit={handleSubmit}>
-                
+
                 {submitError && (
                   <div className="p-4 rounded-xl bg-danger/10 border border-danger/30 text-danger text-sm flex items-start gap-3">
                     <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -248,45 +248,45 @@ export default function ContactForm() {
 
                 {/* Row 1: Full Name & Company Name (With labels above boxes) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                  <Input 
-                    id="fullName" 
-                    name="fullName" 
+                  <Input
+                    id="fullName"
+                    name="fullName"
                     label="Full Name"
-                    required 
-                    maxLength={150} 
+                    required
+                    maxLength={150}
                     autoComplete="name"
-                    placeholder="Enter your name" 
+                    placeholder="Enter your name"
                   />
-                  <Input 
-                    id="companyName" 
-                    name="companyName" 
+                  <Input
+                    id="companyName"
+                    name="companyName"
                     label="Company Name"
-                    maxLength={150} 
+                    maxLength={150}
                     autoComplete="organization"
-                    placeholder="Enter company name (optional)" 
+                    placeholder="Enter company name (optional)"
                   />
                 </div>
 
                 {/* Row 2: Business Email & Phone Number (With labels above boxes) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                  <Input 
-                    id="email" 
-                    name="email" 
+                  <Input
+                    id="email"
+                    name="email"
                     label="Business Email"
-                    required 
-                    maxLength={254} 
+                    required
+                    maxLength={254}
                     autoComplete="email"
-                    type="email" 
-                    placeholder="Enter business email" 
+                    type="email"
+                    placeholder="Enter business email"
                   />
-                  
+
                   {/* Phone with Country Dial Code Select (No flag/icon, just number display) */}
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="phone">Phone Number</Label>
                     <div className="flex gap-2">
                       <div className="relative w-24 shrink-0">
                         {/* Visible clean badge: JUST THE NUMBER, no flag, no icon, never truncated */}
-                        <div 
+                        <div
                           className="w-full h-11 px-3 flex items-center justify-between text-sm rounded-sm bg-surface border border-border text-foreground font-sans pointer-events-none"
                           aria-hidden="true"
                         >
@@ -332,7 +332,7 @@ export default function ContactForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                   <Select
                     id="country"
-                    name="country" 
+                    name="country"
                     label="Country"
                     required
                     placeholder="Select your country"
@@ -341,7 +341,7 @@ export default function ContactForm() {
                   />
                   <Select
                     id="industry"
-                    name="industry" 
+                    name="industry"
                     label="Industry"
                     required
                     placeholder="Select your industry"
@@ -361,7 +361,7 @@ export default function ContactForm() {
                 {/* Row 4: Interested Solution (With label above box) */}
                 <Select
                   id="solution"
-                  name="solution" 
+                  name="solution"
                   label="Interested Solution"
                   required
                   placeholder="Select interested solution"
@@ -378,9 +378,9 @@ export default function ContactForm() {
                 {/* Row 5: Goals / Message (With label above box) */}
                 <Textarea
                   id="goals"
-                  name="goals" 
+                  name="goals"
                   label="What are you trying to monitor, automate, or improve?"
-                  required 
+                  required
                   maxLength={1500}
                   placeholder="Describe your project goals, challenges, or requirements..."
                   rows={4}
@@ -411,11 +411,11 @@ export default function ContactForm() {
 
                 {/* Submit Action */}
                 <div className="pt-2 mt-1 border-t border-border/50">
-                  <Button 
+                  <Button
                     type="submit"
-                    variant="primary" 
-                    size="lg" 
-                    fullWidth 
+                    variant="primary"
+                    size="lg"
+                    fullWidth
                     disabled={isSubmitting}
                     className="py-6 text-base sm:text-lg font-bold shadow-lg shadow-primary/20"
                     icon={isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <ArrowRight className="w-5 h-5" />}
@@ -423,7 +423,7 @@ export default function ContactForm() {
                   >
                     {isSubmitting ? "Submitting..." : "Submit Enquiry"}
                   </Button>
-                  
+
                   <div className="flex items-center justify-center gap-2 mt-5 text-muted">
                     <ShieldCheck className="w-4 h-4 opacity-70" />
                     <p className="text-center text-[11px] sm:text-xs font-medium uppercase tracking-wider">
