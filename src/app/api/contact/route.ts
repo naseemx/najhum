@@ -89,8 +89,8 @@ export async function POST(request: NextRequest) {
     const turnstileResult = await verifyTurnstileToken(turnstileToken || "", clientIp);
     if (!turnstileResult.success) {
       return NextResponse.json(
-        { error: turnstileResult.error || "Security verification failed. Please try again." },
-        { status: turnstileResult.errorCodes?.includes("configuration-error") ? 503 : 400 }
+        { code: "TURNSTILE_VERIFICATION", error: turnstileResult.error || "Security verification failed. Please try again." },
+        { status: turnstileResult.unavailable || turnstileResult.errorCodes?.includes("configuration-error") ? 503 : 400 }
       );
     }
 

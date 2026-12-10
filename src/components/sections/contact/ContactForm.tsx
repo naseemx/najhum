@@ -82,6 +82,13 @@ export default function ContactForm() {
 
       const resJson = await response.json();
 
+      if (!response.ok && resJson.code === "TURNSTILE_VERIFICATION") {
+        turnstileRef.current?.reset();
+        setTurnstileToken("");
+        setTurnstileError(resJson.error || "Security verification failed. Please try again.");
+        return;
+      }
+
       if (!response.ok) {
         throw new Error(resJson.error || "Failed to submit enquiry. Please try again.");
       }
@@ -122,7 +129,7 @@ export default function ContactForm() {
       </div>
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
 
-      <Container size="xl" className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <Container size="xl" className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start max-sm:px-4">
         
         {/* Left Column - Information (Aligned starting height with form box) */}
         <div className="lg:col-span-5 flex flex-col gap-8">
@@ -182,7 +189,7 @@ export default function ContactForm() {
           transition={{ delay: 0.1, duration: 0.5 }}
           className="lg:col-span-7"
         >
-          <div className="bg-surface border border-border rounded-3xl p-6 sm:p-8 md:p-10 lg:p-12 shadow-xl shadow-black/[0.03] relative overflow-hidden">
+          <div className="bg-surface border border-border rounded-3xl p-4 sm:p-8 md:p-10 lg:p-12 shadow-xl shadow-black/[0.03] relative overflow-hidden">
             
             {/* Subtle glow inside the form card */}
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />

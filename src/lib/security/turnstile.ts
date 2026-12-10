@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+
 /**
  * Cloudflare Turnstile Server-side Verification
  * 
@@ -18,6 +21,7 @@ export interface TurnstileResult {
   success: boolean;
   error?: string;
   errorCodes?: string[];
+  unavailable?: boolean;
 }
 
 // Cloudflare official universal "Always Passes" test secret key for development & testing
@@ -50,82 +54,61 @@ export async function verifyTurnstileToken(
     return { success: false, error: "Security verification is unavailable. Please contact us by email.", errorCodes: ["configuration-error"] };
   }
 
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const formData = new URLSearchParams();
-    formData.append("secret", secretKey);
-    formData.append("response", token.trim());
-    if (remoteIp) {
-      formData.append("remoteip", remoteIp);
-    }
+  const formData = new URLSearchParams({
+    secret: secretKey,
+    response: token.trim(),
+    idempotency_key: randomUUID(),
+  });
+  if (remoteIp) formData.set("remoteip", remoteIp);
 
-    const controller = new AbortController();
-    timeoutId = setTimeout(() => controller.abort(), 8000); // 8-second timeout
-
-    const response = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
+  // Reuse the request ID so a lost response does not turn a single-use token
+  // into a duplicate when Cloudflare receives the retry.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    if (attempt === 2) await delay(250);
+    try {
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
         method: "POST",
         cache: "no-store",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData.toString(),
-        signal: controller.signal,
-      }
-    );
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      console.error(
-        `[TURNSTILE_API_ERROR] Cloudflare HTTP error ${response.status}: ${response.statusText}`
-      );
-      return {
-        success: false,
-        error: "Security verification server could not be reached. Please try again.",
-      };
-    }
-
-    const data: TurnstileVerifyResponse = await response.json();
-
-    if (!data.success) {
-      console.warn("[TURNSTILE_VERIFY_FAILED]", {
-        errorCodes: data["error-codes"],
-        hostname: data.hostname,
+        signal: AbortSignal.timeout(4000),
       });
 
-      const codes = data["error-codes"] || [];
-      if (codes.some(code => code === "invalid-input-secret" || code === "missing-input-secret")) {
-        return { success: false, error: "Security verification is unavailable. Please contact us by email.", errorCodes: ["configuration-error", ...codes] };
+      if (!response.ok) {
+        console.warn("[TURNSTILE_API_ERROR]", { status: response.status, attempt });
+        if (response.status === 408 || response.status >= 500) continue;
+        break;
       }
+
+      const data: TurnstileVerifyResponse = await response.json();
+      if (data.success === true) return { success: true };
+
+      const codes = data["error-codes"] || [];
+      console.warn("[TURNSTILE_VERIFY_FAILED]", { errorCodes: codes, hostname: data.hostname, attempt });
+      if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) {
+        return {
+          success: false,
+          error: "Security verification is unavailable. Please contact us by email.",
+          errorCodes: ["configuration-error", ...codes],
+        };
+      }
+      if (codes.includes("internal-error")) continue;
+
       return {
         success: false,
         error: codes.includes("timeout-or-duplicate")
-          ? "Security verification expired. Please retry verification and submit again."
-          : "Security verification failed. Please retry verification and submit again.",
+          ? "Security verification expired. Complete the new check and submit again."
+          : "Security verification failed. Complete the new check and submit again.",
         errorCodes: codes,
       };
+    } catch (error: unknown) {
+      console.warn("[TURNSTILE_REQUEST_FAILED]", { name: error instanceof Error ? error.name : "UnknownError", attempt });
     }
-
-    return {
-      success: true,
-    };
-  } catch (error: unknown) {
-    if (error instanceof Error && error.name === "AbortError") {
-      console.error("[TURNSTILE_TIMEOUT] Verification request timed out.");
-      return {
-        success: false,
-        error: "Verification timed out. Please check your network connection.",
-      };
-    }
-
-    console.error("[TURNSTILE_UNEXPECTED_ERROR]", error);
-    return {
-      success: false,
-      error: "An unexpected error occurred during security verification.",
-    };
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  return {
+    success: false,
+    unavailable: true,
+    error: "Security verification is temporarily unavailable. Try again in a moment, or email info@najhumgroup.com.",
+  };
 }

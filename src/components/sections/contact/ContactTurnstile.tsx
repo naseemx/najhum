@@ -66,6 +66,7 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
       let disposed = false;
       let rendered = false;
       let currentStatus: Status = "loading";
+      let permanentWidgetError = false;
       let scriptFailed = false;
       let poll: ReturnType<typeof setInterval> | undefined;
       let loadTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -99,6 +100,7 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
       const restart = () => {
         if (disposed) return;
         pending();
+        permanentWidgetError = false;
         if (widgetIdRef.current !== null && window.turnstile) {
           try { window.turnstile.reset(widgetIdRef.current); }
           catch { setAttempt(previous => previous + 1); }
@@ -135,13 +137,27 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
             // Cloudflare handles renewal; do not reset again and interrupt its new challenge.
             "expired-callback": () => { if (!disposed) pending(); },
             "timeout-callback": () => { if (!disposed) pending(); },
-            "before-interactive-callback": () => { if (!disposed) pending(); },
+            "before-interactive-callback": () => {
+              if (disposed) return;
+              tokenExpiresAt = 0;
+              callbacks.current.onExpire?.();
+              setMessage("");
+              transition("verifying");
+              watchProgress();
+            },
             "unsupported-callback": () => fail("This browser cannot complete the security check. Please update your browser or contact info@najhumgroup.com."),
             "error-callback": code => {
+              if (disposed) return;
               const errorCode = String(code);
-              fail(errorCode === "110200"
-                ? "This hostname is not authorised for security verification. Please contact info@najhumgroup.com."
-                : `Security verification could not complete (code ${errorCode}). Retry verification. If it continues, try another connection or contact info@najhumgroup.com.`);
+              permanentWidgetError = ["110100", "110110", "110200", "400020", "400070"].includes(errorCode);
+              if (errorCode === "110200") {
+                fail("Security verification is unavailable for this address. Please email info@najhumgroup.com.");
+              } else if (permanentWidgetError) {
+                fail("Security verification is unavailable. Please email info@najhumgroup.com.");
+              } else {
+                fail("Security verification could not complete. Retry verification or try another connection.");
+              }
+              console.warn("[TURNSTILE_WIDGET_ERROR]", errorCode);
             },
           });
         } catch { fail("Security verification could not start. Please retry verification."); }
@@ -169,7 +185,11 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
       const resume = () => {
         if (document.visibilityState === "hidden" || widgetIdRef.current === null || !window.turnstile) return;
         const expired = tokenExpiresAt > 0 && Date.now() >= tokenExpiresAt;
-        if (expired || window.turnstile.isExpired?.(widgetIdRef.current) || currentStatus === "error") restart();
+        if (expired || (currentStatus === "verified" && window.turnstile.isExpired?.(widgetIdRef.current))) restart();
+      };
+      const reconnect = () => {
+        if (currentStatus === "error" && !permanentWidgetError) restart();
+        else resume();
       };
       const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
         const width = containerRef.current?.getBoundingClientRect().width || 0;
@@ -179,14 +199,14 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
         }
       }) : undefined;
       if (containerRef.current) resize?.observe(containerRef.current);
-      window.addEventListener("online", resume);
+      window.addEventListener("online", reconnect);
       document.addEventListener("visibilitychange", resume);
       return () => {
         disposed = true;
         restartRef.current = () => {};
         clearInterval(poll); clearTimeout(loadTimeout); clearTimeout(slowTimeout);
         resize?.disconnect();
-        window.removeEventListener("online", resume);
+        window.removeEventListener("online", reconnect);
         document.removeEventListener("visibilitychange", resume);
         script?.removeEventListener("error", scriptError);
         script?.removeEventListener("load", render);
@@ -202,8 +222,8 @@ const ContactTurnstile = forwardRef<ContactTurnstileRef, ContactTurnstileProps>(
       : error || (status === "error" ? message : "");
     return <div className="flex min-w-0 flex-col gap-2 w-full">
       {label && <Label variant={visibleError ? "error" : required ? "required" : "default"}>{label}</Label>}
-      <div className="relative min-h-[82px] min-w-0 w-full rounded-sm bg-surface border border-border p-2">
-        <div ref={containerRef} className="w-full min-w-0 flex justify-center [&>div]:max-w-full" />
+      <div className="relative min-h-[65px] min-w-0 w-full">
+        <div ref={containerRef} className="w-full min-w-0 flex justify-start [&>div]:max-w-full" />
         {!invalidConfiguration && status === "loading" && <div role="status" className="flex items-center gap-2.5 px-3 py-3 text-xs text-muted"><ShieldCheck className="w-4 h-4 shrink-0 text-primary animate-pulse" /><span>Loading security verification…</span></div>}
       </div>
       <div aria-live="polite" aria-atomic="true">

@@ -47,8 +47,8 @@ it("does not recreate the widget when form callbacks change during typing", () =
 });
 it("offers a retry that preserves form entries and resets only the widget", () => {
   const input = document.createElement("input"); input.value = "Customer enquiry"; document.body.append(input);
-  mount(); act(() => options["error-callback"]!("200500")); expect(host.textContent).toContain("200500"); retry();
-  expect(api.reset).toHaveBeenCalledWith("widget-1"); expect(input.value).toBe("Customer enquiry"); expect(host.textContent).not.toContain("200500"); input.remove();
+  mount(); act(() => options["error-callback"]!("200500")); expect(host.textContent).toContain("Security verification could not complete."); retry();
+  expect(api.reset).toHaveBeenCalledWith("widget-1"); expect(input.value).toBe("Customer enquiry"); expect(host.textContent).not.toContain("Security verification could not complete."); input.remove();
 });
 it("offers recovery for a long-running challenge without interrupting it automatically", () => {
   mount(); act(() => vi.advanceTimersByTime(45000)); expect(host.textContent).toContain("taking longer than usual"); expect(api.reset).not.toHaveBeenCalled(); retry(); expect(api.reset).toHaveBeenCalledOnce();
@@ -70,4 +70,18 @@ it("manual reset invalidates the form's previous token", () => {
 });
 it("removes widgets and ignores late callbacks after unmount", () => {
   mount(); act(() => root.render(null)); expect(api.remove).toHaveBeenCalledWith("widget-1"); act(() => options.callback("late-token")); expect(callbacks.onVerify).not.toHaveBeenCalled();
+});
+
+it("shows the initial interactive check without suggesting that it is refreshing", () => {
+  mount();
+  act(() => options["before-interactive-callback"]!());
+  expect(host.textContent).not.toContain("Refreshing security verification");
+  expect(api.reset).not.toHaveBeenCalled();
+});
+
+it("keeps the current challenge in place when returning to the tab after a temporary widget error", () => {
+  mount();
+  act(() => options["error-callback"]!("200500"));
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(api.reset).not.toHaveBeenCalled();
 });

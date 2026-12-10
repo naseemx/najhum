@@ -24,6 +24,13 @@ it("reports unavailable configuration without accepting the enquiry", async () =
   expect((await POST(request({ turnstileToken: "token" }))).status).toBe(503);
   expect(mocks.create).not.toHaveBeenCalled();
 });
+it("marks an upstream outage as unavailable and keeps the enquiry unsaved", async () => {
+  mocks.verify.mockResolvedValue({ success: false, unavailable: true });
+  const response = await POST(request({ turnstileToken: "token" }));
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ code: "TURNSTILE_VERIFICATION" });
+  expect(mocks.create).not.toHaveBeenCalled();
+});
 it("accepts a submission only after server verification succeeds", async () => {
   mocks.verify.mockResolvedValue({ success: true });
   mocks.create.mockResolvedValue({ id: "test-lead" });
