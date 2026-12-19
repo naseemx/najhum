@@ -8,16 +8,16 @@
 export const homeContent = {
   hero: {
     badge: "",
-    titlePart1: "Connected infrastructure for the UAE:",
-    titlePart2: "industrial IoT, EV charging and smart agriculture.",
-    subheadline: "IoTRICs and cropifAI use AI to forecast what comes next, spot anomalies early and plan maintenance before a failure. EVOLTICS runs your EV charging network.",
+    titlePart1: "Every facility you run,",
+    titlePart2: "in one live view.",
+    subheadline: "We turn buildings, assets, vehicles and farms into live data, and that data into decisions. Spot anomalies early, run your EV charging, and turn the same data into carbon credits and ESG reports.",
     primaryCta: {
-      label: "Request a Demo",
+      label: "Request a demo",
       href: "/contact#contact-form"
     },
     secondaryCta: {
-      label: "Contact Us",
-      href: "/contact"
+      label: "Explore solutions",
+      href: "/solutions"
     },
     cardText: "ENGINEERED TO\nDELIVER CLARITY,\nSCALE, AND\nCONTROL.",
     cardCta: {

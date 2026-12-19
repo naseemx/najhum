@@ -1,61 +1,89 @@
 import Link from "@/components/ui/SiteLink";
-import { ArrowRight } from "lucide-react";
 import { homeContent } from "@/content/home";
-import HomeHeroVideo from "./HomeHeroVideo";
-
-import ClientMarquee from "@/components/ui/ClientMarquee";
-
 import type { HeroHeading } from "@/lib/site-seo/schema";
+import HomeCityRuntime from "./HomeCityRuntime";
+import "./HomeHero.css";
+
+const assets = "/home-hero";
+const platforms = [
+  { name: "IoTRICs", caption: "Industrial IoT", href: "/platforms/iotrics", icon: "platforms/iotrics-icon.svg" },
+  { name: "EVOLTICS", caption: "EV charging", href: "/platforms/evoltics", icon: "platforms/evoltics-icon.png" },
+  { name: "cropifAI", caption: "Smart agriculture", href: "/platforms/cropifai", icon: "platforms/cropifai-icon.svg" },
+  { name: "ioGreen", caption: "Carbon credits & ESG", href: "/contact#contact-form", icon: "iogreen/ioGreen-app-icon-forest-rounded.svg", soon: true },
+];
+const logos = [
+  ["uaeaa_gov.webp", "UAE Accountability Authority"], ["du.webp", "du"], ["eand.webp", "e&"],
+  ["idsuguLgbe.webp", "Dubai Mall"], ["almulagroup.svg", "Al Mulla Group"], ["radiantsquaregroup.webp", "Radiant Real Estate"],
+  ["dubaitaxi.webp", "Dubai Taxi"], ["aramtec.webp", "Aramtec"], ["alrostamaniagroup.svg", "Al Rostamani Group"],
+  ["nokia-com-wordmark.webp", "Nokia"], ["space42.webp", "Space42"], ["Thuraya_logo.webp", "Thuraya"],
+  ["thedeepseofood.webp", "The Deep Seafood"], ["adaa_gov.webp", "ADAA"],
+];
+const tags = [
+  { platform: 0, severity: "crit", location: "IoTRICs · Tower, level 14", status: "Water leak detected" },
+  { platform: 1, severity: "crit", location: "EVOLTICS · Charger 04", status: "Faulted" },
+  { platform: 2, severity: "warn", location: "cropifAI · Farm zone 3", status: "Soil moisture low" },
+  { platform: 0, severity: "ok", location: "IoTRICs · Plant room", status: "Chiller running" },
+];
+
+function Arrow() {
+  return <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 
 export default function Hero({ heading, headingAccent }: HeroHeading) {
   const { hero } = homeContent;
+  const legacyHeading = heading === "Connected infrastructure for the UAE:";
+  const legacyAccent = headingAccent === "industrial IoT, EV charging and smart agriculture.";
 
   return (
-    <section id="hero" aria-label="Connected infrastructure" className="w-full min-h-screen relative overflow-hidden flex flex-col justify-center items-center pt-24 sm:pt-28 pb-32 sm:pb-36 text-white bg-black">
-      
-      {/* Background Video & Vignette Overlay */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0" suppressHydrationWarning>
-        <HomeHeroVideo />
-
-        {/* Vignette Overlay for readable text */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black/85 z-0" />
-      </div>
-
-      {/* Main Hero Container */}
-      <div className="container mx-auto px-6 lg:px-16 relative z-10 max-w-5xl flex flex-col items-center text-center mt-auto mb-auto">
-        
-        <h1 className="text-3xl sm:text-5xl md:text-5xl lg:text-6xl xl:text-[4.25rem] font-bold text-white mb-6 tracking-tight leading-[1.1] text-balance font-display">
-          {heading || hero.titlePart1} <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-400 to-primary-hover">{headingAccent || hero.titlePart2}</span>
-        </h1>
-        
-        <p className="text-base sm:text-lg text-neutral-300 max-w-2xl sm:max-w-3xl leading-relaxed mb-8 sm:mb-10">
-          {hero.subheadline}
-        </p>
-
-        {/* CTA Buttons - Single row pill buttons on mobile and desktop */}
-        <div className="flex flex-row items-center justify-center gap-2.5 sm:gap-4 w-full sm:w-auto max-w-sm sm:max-w-none mx-auto">
-          <Link
-            href={hero.primaryCta.href}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 sm:gap-2.5 bg-primary hover:bg-primary-hover text-white px-4 py-3 sm:px-8 sm:py-4 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 group"
-          >
-            <span className="leading-none translate-y-px">{hero.primaryCta.label}</span>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 transition-transform" />
-          </Link>
-
-          <Link
-            href={hero.secondaryCta.href}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 sm:gap-2.5 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border border-white/20 px-4 py-3 sm:px-8 sm:py-4 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-all shadow-sm hover:border-white/40 hover:-translate-y-0.5 active:translate-y-0 group"
-          >
-            <span className="leading-none translate-y-px">{hero.secondaryCta.label}</span>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 transition-transform" />
-          </Link>
+    <section className="najhum-home-hero no3d" id="hero" aria-label="Connected infrastructure">
+      <HomeCityRuntime />
+      <div className="grid-bg" aria-hidden="true" />
+      <canvas id="twin" aria-hidden="true" />
+      <div className="twin-fade" aria-hidden="true" />
+      <div className="illu">Illustrative digital twin</div>
+      <div className="wrap hero-in">
+        <div className="copy">
+          <span className="pill"><b>UAE &amp; GCC</b> Industrial IoT · EV charging · Smart agriculture · Sustainability</span>
+          <h1>{(!legacyHeading && heading) || hero.titlePart1}{" "}<span className="hl">{(!legacyAccent && headingAccent) || hero.titlePart2}</span></h1>
+          <p className="lede">We turn buildings, assets, vehicles and farms into <strong>live data, and that data into decisions.</strong> Spot anomalies early, run your EV charging, and turn the same data into <strong>carbon credits and ESG reports.</strong></p>
+          <div className="cta-row">
+            <Link className="btn btn-p" href={hero.primaryCta.href}>{hero.primaryCta.label} <Arrow /></Link>
+            <Link className="btn btn-g" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</Link>
+          </div>
+          <div className="plats" aria-label="Platforms">
+            {platforms.map((platform, index) => (
+              <a key={platform.name} className="plat" data-p={index} href={platform.href}>
+                {/* The prototype uses unoptimized marks with their original colors. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <i className={platform.soon ? undefined : "lg"}><img src={`${assets}/${platform.icon}`} alt="" /></i>
+                <div><span>{platform.name}{platform.soon && <> <em className="soon">Soon</em></>}</span><small>{platform.caption}</small></div>
+              </a>
+            ))}
+          </div>
+          <p className="hint">Click a platform to zoom in on the twin.</p>
         </div>
-
       </div>
-
-      {/* Logo Marquee at Bottom */}
-      <div className="absolute bottom-0 left-0 w-full border-t-2 border-dotted border-white/20 bg-transparent z-20 pt-2 pb-3 sm:pb-4">
-        <ClientMarquee title="TRUSTED BY COMPANIES WORLDWIDE" showFadeMask={false} />
+      {tags.map((tag, index) => (
+        <div key={tag.location} className={`tag ${tag.severity} off`} data-tag={index} data-p={tag.platform} aria-hidden="true">
+          <span className="dot" /><div className="card"><small>{tag.location}</small><b>{tag.status}</b></div>
+        </div>
+      ))}
+      <div className="detail" id="detail" aria-live="polite" inert>
+        <div className="top"><small id="dk" /><button className="back" id="dback" type="button">← City view</button></div>
+        <h3 id="dtt" /><div className="dt" id="drows" /><p id="dp" />
+        <a className="go" id="dgo" href="/contact#contact-form"><span /><Arrow /></a>
+      </div>
+      <div className="route" aria-hidden="true"><span>Detected</span><span>Routed to site team</span><span>Acknowledged</span></div>
+      <div className="trust">
+        <div className="wrap trust-in">
+          <p>Trusted by companies worldwide</p>
+          <div className="marq"><div className="marq-t">
+            {[...logos, ...logos].map(([file, name], index) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={`${file}-${index}`} src={`${assets}/logos/${file}`} alt={index < logos.length ? name : ""} aria-hidden={index >= logos.length ? true : undefined} decoding="async" />
+            ))}
+          </div></div>
+        </div>
       </div>
     </section>
   );
