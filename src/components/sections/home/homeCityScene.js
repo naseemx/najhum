@@ -1,6 +1,17 @@
 // The supplied r128 city model, scoped to the homepage hero.
 /* eslint-disable */
-export function mountHomeCity(hero, T, tier='full') {
+export async function mountHomeCity(hero, T, tier, lifetime) {
+  // Keep construction in seed order. Yield real browser tasks, not just microtasks.
+  let sliceStart = performance.now();
+  async function checkpoint(force = false) {
+    const urgent = hero.getAttribute('aria-busy') === 'true';
+    if (!force && performance.now() - sliceStart < (urgent ? 12 : 6)) return;
+    if (window.scheduler?.yield) await window.scheduler.yield();
+    else await new Promise(resolve => setTimeout(resolve, 0));
+    if (lifetime.aborted || disposed) throw new DOMException('City setup stopped', 'AbortError');
+    sliceStart = performance.now();
+  }
+
   var cv=hero.querySelector('#twin'), stage=cv.parentElement;
   var RM=matchMedia('(prefers-reduced-motion:reduce)').matches, LOW=tier!=='full'||stage.clientWidth<760||Math.min(screen.width,screen.height)<760;
   const cleanups = [];
@@ -20,6 +31,8 @@ export function mountHomeCity(hero, T, tier='full') {
   try {
   var R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   cleanups.push(() => { R.dispose(); R.forceContextLoss(); });
+  lifetime.addEventListener('abort', dispose, {once:true, signal});
+  cv.addEventListener("webglcontextlost", dispose, {signal});
   R.setPixelRatio(Math.min(devicePixelRatio,tier==='on-demand'?1:LOW?1.25:1.5));
   R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.12;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
@@ -46,6 +59,7 @@ export function mountHomeCity(hero, T, tier='full') {
   function ctex(c,srgb){var t=new T.CanvasTexture(c);if(srgb)t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ANI;return t;}
   function put(o,x,y,z,par){o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||S).add(o);return o;}
 
+  await checkpoint();
   /* ================= SKY: blue hour with a low sun ================= */
   var SUN=new T.Vector3(-.78,.2,-.6).normalize();
   var sunU=Math.atan2(SUN.z,SUN.x)/(2*Math.PI)+.5;
@@ -63,6 +77,7 @@ export function mountHomeCity(hero, T, tier='full') {
   });
   var sky=new T.CanvasTexture(skyC);sky.encoding=T.sRGBEncoding;sky.mapping=T.EquirectangularReflectionMapping;
   S.background=sky;
+  await checkpoint();
   var pm=new T.PMREMGenerator(R);S.environment=pm.fromEquirectangular(sky).texture;pm.dispose();
   var SUNV=new T.Vector3(SUN.x,.022,SUN.z).normalize();
   S.fog=new T.FogExp2(0x22335e,.0005);
@@ -108,7 +123,21 @@ export function mountHomeCity(hero, T, tier='full') {
     var rt=ctex(rm,false);
     return new T.MeshStandardMaterial({map:ctex(col,true),emissiveMap:ctex(em,true),emissive:0xffffff,emissiveIntensity:1.15,roughnessMap:rt,metalnessMap:rt,roughness:1,metalness:1,envMapIntensity:1.7});
   }
-  var MG=[facade('glass',208),facade('glass',196),facade('glass',222)], MS=[facade('stone',34),facade('stone',210)], MW=[facade('white',210),facade('white',200)];
+  const MG=[], MS=[], MW=[];
+  for (const [materials, kind, hues] of [
+    [MG, 'glass', [208,196,222]], [MS, 'stone', [34,210]], [MW, 'white', [210,200]]
+  ]) {
+    for (const hue of hues) {
+      await checkpoint();
+      const material = facade(kind, hue);
+      materials.push(material);
+      // Upload the three maps separately from the first draw. Roughness and metalness share one.
+      for (const texture of [material.map, material.emissiveMap, material.roughnessMap]) {
+        await checkpoint();
+        R.initTexture(texture);
+      }
+    }
+  }
   var roofM=new T.MeshStandardMaterial({color:0x5b5a58,roughness:.95}), kitM=new T.MeshStandardMaterial({color:0x8a8d90,roughness:.6,metalness:.4});
   function pick(a){return a[Math.floor(rnd()*a.length)];}
   var beacons=[];
@@ -141,9 +170,11 @@ export function mountHomeCity(hero, T, tier='full') {
     else { /* stepped taper */ var y=0,w=fw*1.08;for(var q=0;q<3;q++){var hh=h*[.5,.3,.2][q];bld(w,hh,w,x,z,mat,y);y+=hh;w*=.8;}crownBox(x,h-.6,z,w/.8,w/.8); }
   }
 
+  await checkpoint();
   /* ================= GROUND, ROADS, WATER ================= */
   var N=5,P=78,BL=60,L=(2*N+1)*P,HL=L/2;
   var asph=ctex(cvs(256,256,function(c,w,h){c.fillStyle='#3b3c42';c.fillRect(0,0,w,h);for(var i=0;i<5000;i++){c.fillStyle='rgba('+(rnd()<.5?'255,255,255':'0,0,0')+','+(rnd()*.07)+')';c.fillRect(rnd()*w,rnd()*h,1.5,1.5);}}),true);asph.repeat.set(160,160);
+  await checkpoint();
   var sand=ctex(cvs(256,256,function(c,w,h){c.fillStyle='#3a3f52';c.fillRect(0,0,w,h);for(var i=0;i<4000;i++){c.fillStyle='rgba('+(rnd()<.5?'255,230,190':'40,25,10')+','+(rnd()*.08)+')';c.fillRect(rnd()*w,rnd()*h,2,2);}}),true);sand.repeat.set(90,90);
   var dune=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({map:sand,roughness:1}));dune.rotation.x=-Math.PI/2;dune.position.y=-.05;dune.receiveShadow=true;S.add(dune);
   asph.repeat.set(60,60);var gnd=new T.Mesh(new T.PlaneGeometry(L+70,L+70),new T.MeshStandardMaterial({map:asph,roughness:.8,metalness:.1,envMapIntensity:.6}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);
@@ -161,6 +192,7 @@ export function mountHomeCity(hero, T, tier='full') {
   var water=new T.Mesh(new T.PlaneGeometry(5000,2600),new T.MeshStandardMaterial({color:0x0a1826,metalness:1,roughness:.07,bumpMap:bump,bumpScale:1.4,envMapIntensity:1.9}));water.rotation.x=-Math.PI/2;water.position.set(0,.12,WZ-1300);S.add(water);
   var quay=put(new T.Mesh(new T.BoxGeometry(L+60,1.4,5),paveM),0,.7,WZ+2.5);
 
+  await checkpoint();
   /* ================= TREES + LIGHT POINTS ================= */
   var treePts=[],lampPts=[];
   var glow=new T.CanvasTexture(cvs(64,64,function(c){var g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.75)');g.addColorStop(.45,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);}));
@@ -184,6 +216,7 @@ export function mountHomeCity(hero, T, tier='full') {
     var hl=new T.Mesh(new T.BoxGeometry(.07,.07,1.36),new T.MeshBasicMaterial({color:0xf4f8ff,fog:false}));hl.position.set(2.24,.7,0);g.add(hl);
     var tl=new T.Mesh(new T.BoxGeometry(.07,.06,1.44),new T.MeshBasicMaterial({color:0xff2a2a,fog:false}));tl.position.set(-2.27,.8,0);g.add(tl);
     g.position.set(x,y,z);g.rotation.y=rot;S.add(g);return g;}
+  await checkpoint();
   /* ================= SPECIAL SITES ================= */
   var anchors=[],bases=[],used={};
   function bx(i){return i*P;}
@@ -203,6 +236,7 @@ export function mountHomeCity(hero, T, tier='full') {
     var tip=new T.Mesh(new T.CylinderGeometry(3.4,3.4,.9,20,1,true),crownM[2]);tip.position.set(0,y-1,0);S.add(tip);})();
   var leak={material:leakM};
   anchors[0]=leakA||new T.Vector3(12.4,LY,14);bases[0]=null;
+  await checkpoint();
   /* -- 1. EV hub (EVOLTICS): lit canopy, chargers, parked cars -- */
   var EI=1,EJ=3,ex=bx(EI),ez=bx(EJ);mark(EI,EJ);
   var lot=ctex(cvs(256,256,function(c,w,h){c.fillStyle='#2a2b2f';c.fillRect(0,0,w,h);c.fillStyle='rgba(240,240,230,.7)';for(var i=0;i<=8;i++){c.fillRect(i*32-1,20,2,70);c.fillRect(i*32-1,166,2,70);}}),true);lot.wrapS=lot.wrapT=T.ClampToEdgeWrapping;
@@ -221,6 +255,7 @@ export function mountHomeCity(hero, T, tier='full') {
       var sc=new T.Mesh(new T.BoxGeometry(.55,.4,.06),scr);sc.position.set(cx,2.15,ez-21.62);S.add(sc);
       if(a==1||a==6)continue;carFull(cx,.35,ez-16.9,Math.PI/2,cols[a]);
       var cb=put(new T.Mesh(new T.CylinderGeometry(.06,.06,2.6,6),new T.MeshStandardMaterial({color:0x111})),cx+.75,1.5,ez-20.6);cb.rotation.x=.9;}})();
+  await checkpoint();
   /* -- 2. farm (cropifAI): crop rows + greenhouses on the edge of town -- */
   var FI=2,FJ=4,fx=bx(FI)+P/2,fz=bx(FJ);mark(FI,FJ);mark(FI+1,FJ);
   var crop=ctex(cvs(256,256,function(c,w,h){c.fillStyle='#3a2c1e';c.fillRect(0,0,w,h);for(var i=0;i<32;i++){c.fillStyle='hsl('+(95+rnd()*25)+',45%,'+(22+rnd()*12)+'%)';c.fillRect(i*8+1,0,5,h);}for(var i=0;i<1500;i++){c.fillStyle='rgba(0,0,0,'+(rnd()*.2)+')';c.fillRect(rnd()*w,rnd()*h,3,3);}}),true);crop.repeat.set(3,1);
@@ -245,6 +280,7 @@ export function mountHomeCity(hero, T, tier='full') {
         wa[k]=H[0]+Math.cos(a)*r;wa[k+1]=2.6+3.9*u-6.4*u*u;wa[k+2]=H[1]+Math.sin(a)*r;}}wg.attributes.position.needsUpdate=true;};
     bld(12,5,8,fx+50,fz+18,MW[1]);})();
   anchors[2]=new T.Vector3(fx-46,3.3,fz+15);bases[2]=anchors[2].clone().setY(0);
+  await checkpoint();
   /* -- 3. solar roof (ioGreen): warehouse with panel arrays -- */
   var SI=2,SJ=0,sx=bx(SI),sz=bx(SJ);mark(SI,SJ);slab(SI,SJ);
   put(new T.Mesh(new T.BoxGeometry(52,11,44),new T.MeshStandardMaterial({color:0xb9bcbd,roughness:.55,metalness:.5})),sx,5.85,sz);
@@ -263,6 +299,7 @@ export function mountHomeCity(hero, T, tier='full') {
     for(var a=0;a<4;a++){var rl=put(new T.Mesh(new T.BoxGeometry(a<2?46:.15,.12,a<2?.15:38),kitM),dx+(a==2?-23:a==3?23:0),32.6,dz+(a==0?-19:a==1?19:0));rl.castShadow=false;}})();
   anchors[4]=new T.Vector3(dx+14,34.5,dz+8);bases[4]=new T.Vector3(dx,31.5,dz);
 
+  await checkpoint();
   /* ================= HIGHWAY (the city's spine) ================= */
   var HJ=2,HZ=bx(HJ);for(var i=-N;i<=N;i++)mark(i,HJ);
   for(var q=-5;q<=5;q++){if(q==0)continue;strip(L,0,HZ+q*3.8+(q>0?2:-2),Math.PI/2);}
@@ -305,8 +342,10 @@ export function mountHomeCity(hero, T, tier='full') {
     g.position.copy(BB);g.rotation.y=BBA;S.add(g);
     var ph=BB.y-FH/2-.4;put(new T.Mesh(new T.CylinderGeometry(1.0,1.25,ph,16),steel),BB.x,ph/2,BB.z);put(new T.Mesh(new T.CylinderGeometry(1.9,2.1,.9,16),new T.MeshStandardMaterial({color:0x8d9097,roughness:.9})),BB.x,.45,BB.z);
     var cl=put(new T.Mesh(new T.BoxGeometry(3.2,.7,2.4),steel),BB.x,ph-.2,BB.z);cl.rotation.y=BBA;})();
+  await checkpoint();
   /* ================= THE REST OF THE CITY ================= */
-  for(var i=-N;i<=N;i++)for(var j=-N;j<=N;j++){ if(used[i+','+j])continue; if(j<=-N+0&&0)continue;
+  for(var i=-N;i<=N;i++)for(var j=-N;j<=N;j++){ if(used[i+','+j])continue;
+    await checkpoint();
     var x=bx(i),z=bx(j),r=Math.sqrt(x*x+z*z),u=rnd();
     if(j==-N){ /* waterfront promenade */ slab(i,j,grassM);for(var a=0;a<10;a++)treePts.push(x+rr(-26,26),z+rr(-26,26),rr(.8,1.4));if(rnd()<.5)bld(rr(16,26),rr(8,16),rr(14,22),x+rr(-8,8),z+12,pick(MW));continue;}
     if(u<.07&&r>90){slab(i,j,grassM);for(var a=0;a<22;a++)treePts.push(x+rr(-27,27),z+rr(-27,27),rr(.8,1.6));continue;}
@@ -319,6 +358,7 @@ export function mountHomeCity(hero, T, tier='full') {
     for(var a=0;a<6;a++){var e=rnd()<.5,s=rnd()<.5?-1:1,o=rr(-27,27);treePts.push(x+(e?s*28.5:o),z+(e?o:s*28.5),rr(.6,1));}
   }
   function inFarm(x,z){return Math.abs(x-fx)<14&&Math.abs(z-fz)<BL/2+3;}
+  await checkpoint();
   /* parked cars along the kerbs */
   (function(){var pk=[];for(var k=-N-1;k<=N;k++){var rp=(k+.5)*P;for(var q=-HL+12;q<HL-12;q+=6.2){var m=((q+HL)%P);if(m<14||m>P-14)continue;
       if(rnd()<.55)pk.push(rp-6.9,q,1);if(rnd()<.55)pk.push(rp+6.9,q,1);if(Math.abs(rp-HZ)>P*.8){if(rnd()<.5)pk.push(q,rp-6.9,0);if(rnd()<.5)pk.push(q,rp+6.9,0);}}}
@@ -331,6 +371,7 @@ export function mountHomeCity(hero, T, tier='full') {
   lampPts=(function(a){var o=[];for(var i=0;i<a.length;i+=3)if(!inFarm(a[i],a[i+2]))o.push(a[i],a[i+1],a[i+2]);return o;})(lampPts);
   points(lampPts,17,0xffc27a);
   var pool=points(lampPts.map(function(v,i){return i%3==1?1.2:v;}),70,0xffa860);pool.material.opacity=.2;
+  await checkpoint();
   /* trees: instanced canopies with trunks */
   var nT=treePts.length/3,NFR=9,frG=new T.BoxGeometry(3.6,.1,.85);frG.translate(1.8,0,0);
   var can=new T.InstancedMesh(frG,new T.MeshStandardMaterial({color:0xffffff,roughness:.9}),nT*NFR),trk=new T.InstancedMesh(new T.CylinderGeometry(.22,.34,5,6),new T.MeshStandardMaterial({color:0x4a3a2a,roughness:1}),nT);
@@ -340,6 +381,7 @@ export function mountHomeCity(hero, T, tier='full') {
     for(var b=0;b<NFR;b++){EU.set(0,b/NFR*6.283+rnd()*.5,-(.25+rnd()*.5),'YXZ');Q2.setFromEuler(EU);M4.compose(V.set(tx,th,tz),Q2,SC.set(ts*(.8+rnd()*.4),1,ts));can.setMatrixAt(t*NFR+b,M4);col.setHSL(.27+rnd()*.05,.45,.1+rnd()*.07);can.setColorAt(t*NFR+b,col);}}
   can.castShadow=can.receiveShadow=true;trk.castShadow=true;S.add(can);S.add(trk);
 
+  await checkpoint();
   /* distant skyline, lost in haze */
   var farM=new T.MeshStandardMaterial({color:0x1a2440,roughness:.8,metalness:.2,emissive:0x0a1020});
   var nF=LOW?260:420,far=new T.InstancedMesh(new T.BoxGeometry(1,1,1),farM,nF);
@@ -350,6 +392,7 @@ export function mountHomeCity(hero, T, tier='full') {
     for(var q=0;q<5;q++)farLit.push(x+rr(-w/2,w/2),rr(4,h),z+rr(-w/2,w/2));}
   S.add(far);points(farLit,9,0xffd9a8).material.opacity=.7;
 
+  await checkpoint();
   /* ================= ELEVATED METRO ================= */
   var MZ=HZ-32, MY=13, conc=new T.MeshStandardMaterial({color:0x9c9a94,roughness:.85});
   put(new T.Mesh(new T.BoxGeometry(L+200,1.6,7.5),conc),0,MY,MZ);
@@ -363,6 +406,7 @@ export function mountHomeCity(hero, T, tier='full') {
   for(var a=0;a<5;a++){var car=new T.Mesh(new T.BoxGeometry(17,3.4,2.9),[trR,trR,trR,trR,trM,trM]);car.position.set(a*17.6,0,0);car.castShadow=true;train.add(car);}
   train.position.set(0,MY+2.6,MZ);
 
+  await checkpoint();
   /* ================= TRAFFIC: bodies + head and tail lights ================= */
   var lanes=[];for(var k=-N-1;k<=N;k++){var rp=(k+.5)*P;if(Math.abs(rp-MZ)<1){}lanes.push({ax:0,rp:rp,dir:1},{ax:0,rp:rp,dir:-1},{ax:1,rp:rp,dir:1},{ax:1,rp:rp,dir:-1});}
   for(var q=1;q<=5;q++){lanes.push({ax:0,rp:HZ,dir:1,off:q*3.8+.2,n:LOW?10:17,v:[20,30]},{ax:0,rp:HZ,dir:-1,off:-q*3.8-.2,n:LOW?10:17,v:[20,30]});}
@@ -392,6 +436,7 @@ export function mountHomeCity(hero, T, tier='full') {
   var ring=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:ringT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));ring.rotation.x=-Math.PI/2;S.add(ring);
   var PINC={crit:0xff4a5c,warn:0xffb020,ok:0x33d17a};
 
+  await checkpoint();
   /* ================= POST: bloom, soft grade, vignette, grain ================= */
   var POST=null;
   if(R.capabilities.isWebGL2 && tier!=='on-demand'){(function(){
@@ -423,6 +468,11 @@ export function mountHomeCity(hero, T, tier='full') {
         mBlur.uniforms.t.value=a2.texture;mBlur.uniforms.d.value.set(0,3/h2);pass(mBlur,b2);
         mOut.uniforms.t.value=rs.texture;mOut.uniforms.b1.value=a1.texture;mOut.uniforms.b2.value=b2.texture;mOut.uniforms.time.value=time;pass(mOut,null);}
     };})();}
+
+  // Prepare scene programs behind the poster, before attaching live controls.
+  await checkpoint(true);
+  R.compile(S,C);
+  await checkpoint(true);
 
   /* ================= CAMERA + UI ================= */
   var W,H,mobile;
@@ -477,7 +527,6 @@ export function mountHomeCity(hero, T, tier='full') {
   const visibilityObserver = new IntersectionObserver(function(e){visible=e[0].isIntersecting});
   visibilityObserver.observe(stage);
   cleanups.push(() => visibilityObserver.disconnect());
-  cv.addEventListener("webglcontextlost", dispose, {signal});
   var t0=performance.now(),TL=L+240,camP=null,camT=new T.Vector3(),wantP=new T.Vector3(),wantT=new T.Vector3(),lastT=0;
   let lastDraw=-Infinity;
   function frame(now){
@@ -505,7 +554,7 @@ export function mountHomeCity(hero, T, tier='full') {
     chg[5].material.emissiveIntensity=.8+.6*Math.sin(t*6);
     var pu=(t*.7)%1;ring.scale.setScalar(26+pu*46);ring.material.opacity=(1-pu)*.9;beam.material.opacity=.55+.25*Math.sin(t*3);
     if(POST)POST.render(t);else R.render(S,C);
-    if(firstFrame){hero.classList.remove('no3d');firstFrame=false;}
+    if(firstFrame){hero.classList.remove('no3d');firstFrame=false;performance.mark('city-ready');}
     const left=stage.offsetLeft,top=stage.offsetTop;
     tags.forEach(function(el,i){v.copy(anchors[i]).project(C);
       var x=(v.x*.5+.5)*W+left,y=(-v.y*.5+.5)*H+top;

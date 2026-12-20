@@ -61,6 +61,7 @@ export default function HomeCityRuntime() {
     let dispose: (() => void) | undefined;
     let started = false;
     let idle: number | undefined;
+    let paint: number | undefined;
 
     function clearLoading() {
       hero?.removeAttribute("aria-busy");
@@ -85,8 +86,12 @@ export default function HomeCityRuntime() {
       try {
         const [three, { mountHomeCity }] = await Promise.all([loadThree(), import("./homeCityScene")]);
         if (signal.aborted) return;
+        dispose = await mountHomeCity(hero, three, tier, signal);
+        if (signal.aborted) {
+          dispose();
+          return;
+        }
         hero.removeEventListener("click", select);
-        dispose = mountHomeCity(hero, three, tier);
         clearLoading();
         pending?.click();
       } catch (error) {
@@ -101,14 +106,18 @@ export default function HomeCityRuntime() {
 
     hero.addEventListener("click", select, { signal });
     const focusRequested = /^[0-3]$/.test(new URLSearchParams(location.search).get("focus") ?? "");
-    if (force || focusRequested || tier === "full") {
+    if (force || focusRequested) {
       void start();
-    } else if (tier === "balanced") {
+    } else if (tier !== "on-demand") {
       const preview = hero.querySelector<HTMLImageElement>(".city-stage img");
       const schedule = () => {
         if (started || signal.aborted) return;
-        if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 1200 });
-        else void start();
+        // Give the preview a paint opportunity before automatic setup.
+        paint = requestAnimationFrame(() => {
+          if (started || signal.aborted) return;
+          if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 800 });
+          else void start();
+        });
       };
       if (preview && !preview.complete) {
         preview.addEventListener("load", schedule, { signal });
@@ -117,6 +126,7 @@ export default function HomeCityRuntime() {
     }
     return () => {
       controller.abort();
+      if (paint !== undefined) cancelAnimationFrame(paint);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       clearLoading();
       dispose?.();
