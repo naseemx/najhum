@@ -33,7 +33,9 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
   cleanups.push(() => { R.dispose(); R.forceContextLoss(); });
   lifetime.addEventListener('abort', dispose, {once:true, signal});
   cv.addEventListener("webglcontextlost", dispose, {signal});
-  R.setPixelRatio(Math.min(devicePixelRatio,tier==='on-demand'?1:LOW?1.25:1.5));
+  const maxRatio=Math.min(devicePixelRatio,tier==='on-demand'?1:LOW?1.25:1.5);
+  R.setPixelRatio(maxRatio);
+  R.shadowMap.autoUpdate=false;
   R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.12;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
   var S=new T.Scene(), C=new T.PerspectiveCamera(33,1,3,9000);
@@ -201,6 +203,7 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
     var p=new T.Points(g,m);p.frustumCulled=false;S.add(p);return p;}
 
   function pvM0(){var c=ctex(cvs(64,64,function(c){c.fillStyle='#0c1c3a';c.fillRect(0,0,64,64);c.strokeStyle='rgba(150,180,230,.5)';for(var i=0;i<=64;i+=16){c.beginPath();c.moveTo(i,0);c.lineTo(i,64);c.moveTo(0,i);c.lineTo(64,i);c.stroke();}}),true);c.repeat.set(8,3);return new T.MeshStandardMaterial({map:c,roughness:.18,metalness:.85,envMapIntensity:1.6});}
+  const view = new T.Frustum(), clip = new T.Matrix4();
   var fans=[],SPRAY=null;
   /* car: curved side profile extruded across its width, with wheel arches; separate glass cabin */
   var CARG=(function(){var b=new T.Shape();b.moveTo(-2.2,.28);b.lineTo(-2.27,.62);b.quadraticCurveTo(-2.26,.93,-1.9,.99);b.lineTo(-1.25,1.03);b.lineTo(.8,1.0);b.quadraticCurveTo(1.72,.95,2.12,.74);b.quadraticCurveTo(2.31,.6,2.25,.36);b.lineTo(2.1,.28);
@@ -276,7 +279,13 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
       put(new T.Mesh(new T.CylinderGeometry(.08,.08,1.9,6),kitM),hx,1.45,hz);put(new T.Mesh(new T.CylinderGeometry(.2,.14,.3,8),new T.MeshStandardMaterial({color:0x2d5fa8,roughness:.4,metalness:.5})),hx,2.5,hz);});});
     var NP=LOW?48:84,wa=new Float32Array(heads.length*NP*3),wg=new T.BufferGeometry();wg.setAttribute('position',new T.BufferAttribute(wa,3));
     var wp=new T.Points(wg,new T.PointsMaterial({size:.85,map:glow,color:0xdff2ff,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true,fog:false}));wp.frustumCulled=false;S.add(wp);
-    SPRAY=function(t){for(var h=0;h<heads.length;h++){var H=heads[h];for(var j=0;j<NP;j++){var u=(t*.85+j/NP+h*.13)%1,jet=j%3,a=H[2]+t*.9*H[3]+jet*2.094+(j*.37%1-.5)*.22,r=u*(6.4+jet*.8),k=(h*NP+j)*3;
+    const sprayBounds = new T.Box3();
+    for (const head of heads) sprayBounds.expandByPoint(new T.Vector3(head[0], 2, head[1]));
+    sprayBounds.expandByScalar(10);
+    SPRAY=function(t){
+      wp.visible = view.intersectsBox(sprayBounds);
+      if (!wp.visible) return;
+      for(var h=0;h<heads.length;h++){var H=heads[h];for(var j=0;j<NP;j++){var u=(t*.85+j/NP+h*.13)%1,jet=j%3,a=H[2]+t*.9*H[3]+jet*2.094+(j*.37%1-.5)*.22,r=u*(6.4+jet*.8),k=(h*NP+j)*3;
         wa[k]=H[0]+Math.cos(a)*r;wa[k+1]=2.6+3.9*u-6.4*u*u;wa[k+2]=H[1]+Math.sin(a)*r;}}wg.attributes.position.needsUpdate=true;};
     bld(12,5,8,fx+50,fz+18,MW[1]);})();
   anchors[2]=new T.Vector3(fx-46,3.3,fz+15);bases[2]=anchors[2].clone().setY(0);
@@ -359,13 +368,57 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
   }
   function inFarm(x,z){return Math.abs(x-fx)<14&&Math.abs(z-fz)<BL/2+3;}
   await checkpoint();
+  // r128 cannot cull individual instances. Group parked vehicles by city blocks.
+  const parked=[];
+  const simpleCar=[
+    new T.BoxGeometry(4.5,.77,1.78).translate(0,.64,0),
+    new T.BoxGeometry(2.38,.46,1.46).translate(-.25,1.23,0)
+  ];
+  const paintM=new T.MeshStandardMaterial({color:0xffffff,roughness:.25,metalness:.7});
+  let detailDistance=300;
+  function carBatch(count,models){
+    const base=new T.InstancedMesh(models[0],paintM,count);
+    const roof=new T.InstancedMesh(models[1],glassM,count);
+    base.castShadow=true;
+    S.add(base,roof);
+    return {base,roof};
+  }
   /* parked cars along the kerbs */
   (function(){var pk=[];for(var k=-N-1;k<=N;k++){var rp=(k+.5)*P;for(var q=-HL+12;q<HL-12;q+=6.2){var m=((q+HL)%P);if(m<14||m>P-14)continue;
       if(rnd()<.55)pk.push(rp-6.9,q,1);if(rnd()<.55)pk.push(rp+6.9,q,1);if(Math.abs(rp-HZ)>P*.8){if(rnd()<.5)pk.push(q,rp-6.9,0);if(rnd()<.5)pk.push(q,rp+6.9,0);}}}
     pk=(function(a){var o=[];for(var i=0;i<a.length;i+=3)if(!inFarm(a[i],a[i+1]))o.push(a[i],a[i+1],a[i+2]);return o;})(pk);
-    var n=pk.length/3,im=new T.InstancedMesh(CARG[0],new T.MeshStandardMaterial({color:0xffffff,roughness:.25,metalness:.7}),n),ic=new T.InstancedMesh(CARG[1],glassM,n),pc=[0x0e0f12,0xd8d8d6,0x8c8f93,0x1b2a4a,0xf2f2f0,0x2a2d31,0x5a1616],qz=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2),q0=new T.Quaternion(),c2=new T.Color(),m4=new T.Matrix4(),o=new T.Vector3(1,1,1),pv=new T.Vector3();
-    for(var i=0;i<n;i++){m4.compose(pv.set(pk[i*3],0,pk[i*3+1]),pk[i*3+2]?qz:q0,o);im.setMatrixAt(i,m4);ic.setMatrixAt(i,m4);c2.setHex(pc[Math.floor(rnd()*pc.length)]);im.setColorAt(i,c2);}
-    im.castShadow=true;S.add(im);S.add(ic);})();
+    const palette=[0x0e0f12,0xd8d8d6,0x8c8f93,0x1b2a4a,0xf2f2f0,0x2a2d31,0x5a1616];
+    const cells=new Map();
+    const matrix=new T.Matrix4(), color=new T.Color(), point=new T.Vector3();
+    for(let i=0;i<pk.length;i+=3){
+      const x=pk[i],z=pk[i+1];
+      const key=Math.floor(x/(P*2))+','+Math.floor(z/(P*2));
+      if(!cells.has(key)) cells.set(key,[]);
+      cells.get(key).push({x,z,rotate:pk[i+2],paint:pick(palette)});
+    }
+    for (const group of cells.values()) {
+      const bounds=new T.Box3();
+      const batch=carBatch(group.length,CARG);
+      group.forEach(({x,z,rotate,paint},index)=>{
+        bounds.expandByPoint(point.set(x,0,z));
+        matrix.makeRotationY(rotate?Math.PI/2:0).setPosition(x,0,z);
+        batch.base.setMatrixAt(index,matrix);
+        batch.roof.setMatrixAt(index,matrix);
+        batch.base.setColorAt(index,color.setHex(paint));
+      });
+      // Include cars just outside the frame whose shadows can still be seen.
+      parked.push({...batch,bounds:bounds.expandByScalar(14)});
+    }
+  })();
+  function updateParking(){
+    for (const {bounds,base,roof} of parked) {
+      base.visible=roof.visible=view.intersectsBox(bounds);
+      if (!base.visible) continue;
+      const models=bounds.distanceToPoint(C.position)>detailDistance?simpleCar:CARG;
+      base.geometry=models[0];
+      roof.geometry=models[1];
+    }
+  }
   /* street lamps */
   for(var k=-N-1;k<=N;k++){var rp=(k+.5)*P;for(var q=-HL;q<=HL;q+=26){lampPts.push(rp-8.2,9,q, rp+8.2,9,q+13, q,9,rp-8.2, q+13,9,rp+8.2);}}
   lampPts=(function(a){var o=[];for(var i=0;i<a.length;i+=3)if(!inFarm(a[i],a[i+2]))o.push(a[i],a[i+1],a[i+2]);return o;})(lampPts);
@@ -411,18 +464,51 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
   var lanes=[];for(var k=-N-1;k<=N;k++){var rp=(k+.5)*P;if(Math.abs(rp-MZ)<1){}lanes.push({ax:0,rp:rp,dir:1},{ax:0,rp:rp,dir:-1},{ax:1,rp:rp,dir:1},{ax:1,rp:rp,dir:-1});}
   for(var q=1;q<=5;q++){lanes.push({ax:0,rp:HZ,dir:1,off:q*3.8+.2,n:LOW?10:17,v:[20,30]},{ax:0,rp:HZ,dir:-1,off:-q*3.8-.2,n:LOW?10:17,v:[20,30]});}
   var cars=[];lanes.forEach(function(l){var n=l.n||(LOW?5:8);for(var q=0;q<n;q++)cars.push({l:l,o:rnd()*L,s:l.v?rr(l.v[0],l.v[1]):rr(9,15)});});
-  var body=new T.InstancedMesh(CARG[0],new T.MeshStandardMaterial({color:0xffffff,roughness:.25,metalness:.7}),cars.length);body.castShadow=true;var cabin=new T.InstancedMesh(CARG[1],glassM,cars.length);S.add(cabin);
-  var cc=[0x0e0f12,0xd8d8d6,0x8c8f93,0x1b2a4a,0x7a1a1a,0xf2f2f0,0x2a2d31];cars.forEach(function(c,i){col.setHex(cc[Math.floor(rnd()*cc.length)]);body.setColorAt(i,col);});S.add(body);
+  const nearCars=carBatch(cars.length,CARG), farCars=carBatch(cars.length,simpleCar);
+  const trafficBounds=new T.Sphere(new T.Vector3(),14);
+  const cc=[0x0e0f12,0xd8d8d6,0x8c8f93,0x1b2a4a,0x7a1a1a,0xf2f2f0,0x2a2d31];
+  for(const car of cars) car.paint=new T.Color(pick(cc));
+  const batches=[nearCars,farCars];
+  for(const {base,roof} of batches){
+    base.setColorAt(0,cars[0].paint);
+    for(const attr of [base.instanceColor,base.instanceMatrix,roof.instanceMatrix]) attr.setUsage(T.DynamicDrawUsage);
+  }
   var lp=new Float32Array(cars.length*6),lc=new Float32Array(cars.length*6);
   for(var i=0;i<cars.length;i++){lc.set([1,.95,.82, 1,.08,.06],i*6);}
   var lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(lp,3));lg.setAttribute('color',new T.BufferAttribute(lc,3));
   var lights=new T.Points(lg,new T.PointsMaterial({size:10,map:glow,transparent:true,blending:T.AdditiveBlending,depthWrite:false,vertexColors:true,fog:false}));lights.frustumCulled=false;S.add(lights);
   var YA=new T.Vector3(0,1,0),QH=[[new T.Quaternion().setFromAxisAngle(YA,Math.PI),new T.Quaternion()],[new T.Quaternion().setFromAxisAngle(YA,Math.PI/2),new T.Quaternion().setFromAxisAngle(YA,-Math.PI/2)]],ONE=new T.Vector3(1,1,1);
-  function traffic(t){for(var i=0;i<cars.length;i++){var c=cars[i],l=c.l,u=((c.o+t*c.s*l.dir)%L+L)%L-HL,x,z,hx=0,hz=0;
+  function traffic(t){
+    let offset=0;
+    for(const {base} of batches) base.count=0;
+    for(var i=0;i<cars.length;i++){var c=cars[i],l=c.l,u=((c.o+t*c.s*l.dir)%L+L)%L-HL,x,z,hx=0,hz=0;
       if(l.ax==0){x=u;z=l.rp+(l.off!==undefined?l.off:l.dir*3.4);hx=l.dir*2.3;}else{z=u;x=l.rp-l.dir*3.4;hz=l.dir*2.3;}
-      var cy=inFarm(x,z)?-8:0;M4.compose(V.set(x,cy,z),QH[l.ax][l.dir>0?1:0],ONE);body.setMatrixAt(i,M4);cabin.setMatrixAt(i,M4);
-      lp[i*6]=x+hx;lp[i*6+1]=1+cy;lp[i*6+2]=z+hz;lp[i*6+3]=x-hx;lp[i*6+4]=1.1+cy;lp[i*6+5]=z-hz;}
-    body.instanceMatrix.needsUpdate=true;cabin.instanceMatrix.needsUpdate=true;lg.attributes.position.needsUpdate=true;}
+      // Position comes from absolute time so vehicles return in sync.
+      trafficBounds.center.set(x,1,z);
+      if(!view.intersectsSphere(trafficBounds)||inFarm(x,z)) continue;
+      const {base,roof}=trafficBounds.center.distanceToSquared(C.position)>detailDistance*detailDistance?farCars:nearCars;
+      const index=base.count++;
+      M4.compose(V.set(x,0,z),QH[l.ax][l.dir>0?1:0],ONE);
+      base.setMatrixAt(index,M4);
+      roof.setMatrixAt(index,M4);
+      base.setColorAt(index,c.paint);
+      lp[offset++]=x+hx;lp[offset++]=1;lp[offset++]=z+hz;
+      lp[offset++]=x-hx;lp[offset++]=1.1;lp[offset++]=z-hz;
+    }
+    for(const {base,roof} of batches){
+      roof.count=base.count;
+      if(!base.count) continue;
+      for(const attr of [base.instanceColor,base.instanceMatrix,roof.instanceMatrix]){
+        attr.updateRange.count=base.count*attr.itemSize;
+        attr.needsUpdate=true;
+      }
+    }
+    lg.setDrawRange(0,offset/3);
+    if(offset){
+      lg.attributes.position.updateRange.count=offset;
+      lg.attributes.position.needsUpdate=true;
+    }
+  }
 
   var sunS=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd2a0,blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));sunS.position.copy(SUNV).multiplyScalar(6000);sunS.scale.set(3600,520,1);sunS.material.opacity=.8;S.add(sunS);
   var sunC=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff4e0,blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));sunC.position.copy(SUNV).multiplyScalar(6000);sunC.scale.setScalar(300);S.add(sunC);
@@ -480,6 +566,8 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
     const width=cv.clientWidth,height=cv.clientHeight;
     if(!width||!height||(width===W&&height===H))return;
     W=width;H=height;mobile=W<760;R.setSize(W,H,false);C.aspect=W/H;C.fov=mobile?40:33;
+    // Keep full geometry until a car is about 15 CSS pixels long.
+    detailDistance=Math.max(200,H*4.5/(30*Math.tan(C.fov*Math.PI/360)));
     VO.cx=VO.cy=null;C.updateProjectionMatrix();if(POST)POST.size(W,H);}
   var VO={x:.13,y:-.03,cx:null,cy:null};
   function vo(k){var tx=mobile?0:(FOC==null?.13:.17),ty=mobile?(FOC==null?0:.16):(FOC==null?-.03:.1);VO.x+=(tx-VO.x)*k;VO.y+=(ty-VO.y)*k;if(VO.cx===null||Math.abs(VO.cx-VO.x)>.0005||Math.abs(VO.cy-VO.y)>.0005){VO.cx=VO.x;VO.cy=VO.y;C.setViewOffset(W,H,-W*VO.x,H*VO.y,W,H);}}
@@ -528,13 +616,37 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
   visibilityObserver.observe(stage);
   cleanups.push(() => visibilityObserver.disconnect());
   var t0=performance.now(),TL=L+240,camP=null,camT=new T.Vector3(),wantP=new T.Vector3(),wantT=new T.Vector3(),lastT=0;
-  let lastDraw=-Infinity;
+  let lastDraw=-Infinity,lastShadow=-Infinity;
+  const targetMs=1000/(tier==='on-demand'?24:LOW?30:60);
+  let samples=0,elapsed=0,stableWindows=0;
+  function adjustResolution(delta){
+    // Ignore startup, background tabs and isolated stalls. Only resize the 3D buffer.
+    if(!Number.isFinite(delta)||delta>1000){samples=elapsed=stableWindows=0;return;}
+    elapsed+=delta;
+    samples++;
+    if(samples<15||elapsed<1500)return;
+    const average=elapsed/samples;
+    elapsed=samples=0;
+    const ratio=R.getPixelRatio();
+    let next=ratio;
+    if(average>targetMs*1.5){
+      stableWindows=0;
+      next=Math.max(maxRatio*.8,ratio-.125);
+    }else if(average<targetMs*1.1){
+      if(++stableWindows>=3){next=Math.min(maxRatio,ratio+.125);stableWindows=0;}
+    }else stableWindows=0;
+    if(next!==ratio){
+      R.setPixelRatio(next);
+      if(POST)POST.size(W,H);
+    }
+  }
   function frame(now){
     if(disposed)return;
     frameId=requestAnimationFrame(frame);
     if(!visible||document.hidden||!W||!H)return;
     // Limit continuous rendering while keeping zoom transitions responsive.
-    if(now-lastDraw<1000/(tier==='on-demand'?24:LOW?30:60)-1)return;
+    if(now-lastDraw<targetMs-1)return;
+    adjustResolution(now-lastDraw);
     lastDraw=now;
     var t=RM?8:(now-t0)/1000,dt=Math.min(.1,Math.max(.001,t-lastT));lastT=t;
     if(FOC===null){var ang=.62+Math.sin(t*.045)*.12, d=mobile?980:900, hy=(mobile?300:250)+Math.sin(t*.03)*12;
@@ -544,6 +656,14 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
     if(!camP){camP=wantP.clone();camT.copy(wantT);}
     var kk=(RM||SNAP)?1:1-Math.exp(-dt*(FOC===null?1.6:2.1));camP.lerp(wantP,kk);camT.lerp(wantT,kk);
     vo(kk);C.position.copy(camP);C.lookAt(camT);
+    C.updateMatrixWorld();
+    view.setFromProjectionMatrix(clip.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse));
+    updateParking();
+    // The sun is fixed. Refresh moving shadows more often during close-ups.
+    if(now-lastShadow>=(FOC===null?100:50)){
+      R.shadowMap.needsUpdate=true;
+      lastShadow=now;
+    }
     for(var i=0;i<fans.length;i++)fans[i].rotation.y=t*9+i;
     if(SPRAY)SPRAY(t);
     traffic(t);
@@ -554,7 +674,7 @@ export async function mountHomeCity(hero, T, tier, lifetime) {
     chg[5].material.emissiveIntensity=.8+.6*Math.sin(t*6);
     var pu=(t*.7)%1;ring.scale.setScalar(26+pu*46);ring.material.opacity=(1-pu)*.9;beam.material.opacity=.55+.25*Math.sin(t*3);
     if(POST)POST.render(t);else R.render(S,C);
-    if(firstFrame){hero.classList.remove('no3d');firstFrame=false;performance.mark('city-ready');}
+    if(firstFrame){hero.classList.remove('no3d');firstFrame=false;performance.mark('city-ready');performance.mark('city-culling-ready');}
     const left=stage.offsetLeft,top=stage.offsetTop;
     tags.forEach(function(el,i){v.copy(anchors[i]).project(C);
       var x=(v.x*.5+.5)*W+left,y=(-v.y*.5+.5)*H+top;
