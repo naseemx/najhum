@@ -28,6 +28,21 @@ function loadThree() {
   return threePromise;
 }
 
+function renderingTier() {
+  const { deviceMemory, connection } = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  const cores = navigator.hardwareConcurrency;
+  if (connection?.saveData || (cores && cores <= 4) || (deviceMemory && deviceMemory <= 2)) {
+    return "on-demand";
+  }
+  if (!cores || cores <= 6 || (deviceMemory && deviceMemory <= 4) || matchMedia("(max-width: 760px)").matches) {
+    return "balanced";
+  }
+  return "full";
+}
+
 export default function HomeCityRuntime() {
   const anchor = useRef<HTMLSpanElement>(null);
 
@@ -37,24 +52,73 @@ export default function HomeCityRuntime() {
     const force = new URLSearchParams(location.search).has("force3d");
     const bot = /bot|crawl|spider|lighthouse|inspectiontool|google-|headless/i.test(navigator.userAgent);
     if (bot && !force) return;
-    let cancelled = false;
+    const tier = renderingTier();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const hint = hero.querySelector<HTMLElement>(".hint");
+    const originalHint = hint?.textContent ?? "";
+    let pending: HTMLAnchorElement | undefined;
     let dispose: (() => void) | undefined;
-    // Keep the server-rendered hero usable while fetching the scene and legacy renderer.
-    const start = async () => {
+    let started = false;
+    let idle: number | undefined;
+
+    function clearLoading() {
+      hero?.removeAttribute("aria-busy");
+      if (hint) hint.textContent = originalHint;
+    }
+
+    // Keep only the latest selection if a visitor clicks while loading.
+    function select(event: MouseEvent) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a.plat") : null;
+      if (!link) return;
+      event.preventDefault();
+      pending = link;
+      hero?.setAttribute("aria-busy", "true");
+      if (hint) hint.textContent = "Loading interactive city…";
+      void start();
+    }
+
+    async function start() {
+      if (started || signal.aborted || !hero) return;
+      started = true;
       try {
         const [three, { mountHomeCity }] = await Promise.all([loadThree(), import("./homeCityScene")]);
-        if (!cancelled) dispose = mountHomeCity(hero, three);
+        if (signal.aborted) return;
+        hero.removeEventListener("click", select);
+        dispose = mountHomeCity(hero, three, tier);
+        clearLoading();
+        pending?.click();
       } catch (error) {
-        if (!cancelled) console.warn("Homepage digital twin unavailable", error);
+        if (signal.aborted) return;
+        hero.removeEventListener("click", select);
+        clearLoading();
+        console.warn("Homepage digital twin unavailable", error);
+        // Native links remain usable if WebGL or the download fails.
+        if (pending) window.location.assign(pending.href);
       }
-    };
-    // Let the server-rendered hero paint before starting the interactive scene.
-    const paint = requestAnimationFrame(() => {
-      if (!cancelled) void start();
-    });
+    }
+
+    hero.addEventListener("click", select, { signal });
+    const focusRequested = /^[0-3]$/.test(new URLSearchParams(location.search).get("focus") ?? "");
+    if (force || focusRequested || tier === "full") {
+      void start();
+    } else if (tier === "balanced") {
+      const preview = hero.querySelector<HTMLImageElement>(".city-stage img");
+      const schedule = () => {
+        if (started || signal.aborted) return;
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(start, { timeout: 1200 });
+        else void start();
+      };
+      if (preview && !preview.complete) {
+        preview.addEventListener("load", schedule, { signal });
+        preview.addEventListener("error", schedule, { signal });
+      } else schedule();
+    }
     return () => {
-      cancelled = true;
-      cancelAnimationFrame(paint);
+      controller.abort();
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      clearLoading();
       dispose?.();
     };
   }, []);

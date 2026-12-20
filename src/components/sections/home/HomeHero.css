@@ -98,7 +98,7 @@
 .najhum-home-hero .detail a.go{display:inline-flex;gap:8px;align-items:center;font:600 13px var(--font-sans-base);color:#8db6ff}
 .najhum-home-hero .detail a.go svg{width:14px;height:14px}
 .najhum-home-hero .hint{visibility:hidden;margin-top:14px;font:500 12.5px var(--font-sans-base);color:#7f8cab}
-.najhum-home-hero:not(.no3d) .hint{visibility:visible}
+.najhum-home-hero:not(.no3d) .hint,.najhum-home-hero[aria-busy="true"] .hint{visibility:visible}
 .najhum-home-hero .plat{cursor:pointer}
 .najhum-home-hero .copy>*{animation:najhum-hero-rise .34s cubic-bezier(.2,.7,.2,1) both}
 .najhum-home-hero .copy>*:nth-child(2){animation-delay:20ms}.najhum-home-hero .copy>*:nth-child(3){animation-delay:40ms}.najhum-home-hero .copy>*:nth-child(4){animation-delay:60ms}.najhum-home-hero .copy>*:nth-child(5){animation-delay:80ms}.najhum-home-hero .copy>*:nth-child(6){animation-delay:100ms}

@@ -1,8 +1,8 @@
 // The supplied r128 city model, scoped to the homepage hero.
 /* eslint-disable */
-export function mountHomeCity(hero, T) {
+export function mountHomeCity(hero, T, tier='full') {
   var cv=hero.querySelector('#twin'), stage=cv.parentElement;
-  var RM=matchMedia('(prefers-reduced-motion:reduce)').matches, LOW=stage.clientWidth<760||Math.min(screen.width,screen.height)<760;
+  var RM=matchMedia('(prefers-reduced-motion:reduce)').matches, LOW=tier!=='full'||stage.clientWidth<760||Math.min(screen.width,screen.height)<760;
   const cleanups = [];
   const controller = new AbortController();
   const signal = controller.signal;
@@ -20,7 +20,7 @@ export function mountHomeCity(hero, T) {
   try {
   var R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   cleanups.push(() => { R.dispose(); R.forceContextLoss(); });
-  R.setPixelRatio(Math.min(devicePixelRatio,LOW?1.25:1.5));
+  R.setPixelRatio(Math.min(devicePixelRatio,tier==='on-demand'?1:LOW?1.25:1.5));
   R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.12;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
   var S=new T.Scene(), C=new T.PerspectiveCamera(33,1,3,9000);
@@ -394,7 +394,7 @@ export function mountHomeCity(hero, T) {
 
   /* ================= POST: bloom, soft grade, vignette, grain ================= */
   var POST=null;
-  if(R.capabilities.isWebGL2){(function(){
+  if(R.capabilities.isWebGL2 && tier!=='on-demand'){(function(){
     var q=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;q.add(quad);
     var VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
     function SM(fs,u){return new T.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:u,depthTest:false,depthWrite:false,toneMapped:false});}
@@ -468,7 +468,7 @@ export function mountHomeCity(hero, T) {
     hero.querySelector('#drows').innerHTML=d.rows.map(function(r){return '<div class="'+r[2]+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('');
     var g=hero.querySelector('#dgo');g.href=d.href;g.firstChild.textContent=d.go;
     if(mobile)cv.scrollIntoView({behavior:RM?'instant':'smooth',block:'center'});}
-  plats.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();var p=+c.dataset.p;focus(FOC===p?null:p);},{signal})});
+  plats.forEach(function(c){c.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();var p=+c.dataset.p;focus(FOC===p?null:p);},{signal})});
   hero.querySelector('#dback').addEventListener('click',function(){focus(null)},{signal});
   window.addEventListener('keydown',function(e){if(e.key==='Escape'&&FOC!==null)focus(null)},{signal});
   var fq=/[?&]focus=(\d)/.exec(location.search);if(fq&&+fq[1]<DET.length)focus(+fq[1]);
@@ -485,7 +485,7 @@ export function mountHomeCity(hero, T) {
     frameId=requestAnimationFrame(frame);
     if(!visible||document.hidden||!W||!H)return;
     // Limit continuous rendering while keeping zoom transitions responsive.
-    if(now-lastDraw<1000/(LOW?30:60)-1)return;
+    if(now-lastDraw<1000/(tier==='on-demand'?24:LOW?30:60)-1)return;
     lastDraw=now;
     var t=RM?8:(now-t0)/1000,dt=Math.min(.1,Math.max(.001,t-lastT));lastT=t;
     if(FOC===null){var ang=.62+Math.sin(t*.045)*.12, d=mobile?980:900, hy=(mobile?300:250)+Math.sin(t*.03)*12;

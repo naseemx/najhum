@@ -38,7 +38,6 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
     <section className="najhum-home-hero no3d" id="hero" aria-label="Connected infrastructure">
       <HomeCityRuntime />
       <div className="grid-bg" aria-hidden="true" />
-      <link rel="preload" as="script" href="/home-hero/three-r128.js" fetchPriority="low" />
       <div className="city-stage" aria-hidden="true">
         <canvas id="twin" />
         <picture>
