@@ -4,7 +4,7 @@ import { siteConfig } from '@/config/site';
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import FocusLock from "react-focus-lock";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import {publicSections} from '@/config/public-sections';
 import Image from "next/image";
 import { Menu, X, Search, ChevronDown } from "lucide-react";

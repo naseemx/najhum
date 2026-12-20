@@ -1,7 +1,6 @@
 import AccentText from "@/components/ui/AccentText";
 import React from "react";
 import Link from "@/components/ui/SiteLink";
-import {poppins} from "@/styles/fonts";
 import { homeContent } from "@/content/home";
 import DottedWorldMap from "./about/DottedWorldMap";
 import { ArrowRight } from "lucide-react";
@@ -11,7 +10,7 @@ import { ArrowRight } from "lucide-react";
 export default function About() {
   return (
     <section id="about" aria-label="About Najhum"
-      className={`relative w-full bg-[#f8f9fa] py-8 sm:py-16 lg:py-32 ${poppins.variable} ${poppins.className} overflow-hidden sticky top-0 z-0`}
+      className={`relative w-full bg-[#f8f9fa] py-8 sm:py-16 lg:py-32 font-poppins overflow-hidden sticky top-0 z-0`}
       style={{
         '--font-display': 'var(--font-poppins-base)',
         '--font-sans': 'var(--font-poppins-base)'

@@ -7,13 +7,12 @@ import ImpactDotWave from "./ImpactDotWave";
 import motion from "./ImpactMotion.module.css";
 import { Card } from "@/design-system/primitives/surfaces/Card";
 import { homeContent } from "@/content/home";
-import {poppins} from "@/styles/fonts";
 
 
 export default function Impact() {
   return (
     <section id="impact" aria-label="Build intelligent operations"
-      className={`relative w-full bg-white pt-10 sm:pt-16 lg:pt-20 pb-0 ${poppins.variable} ${poppins.className}`}
+      className={`relative w-full bg-white pt-10 sm:pt-16 lg:pt-20 pb-0 font-poppins`}
       style={{
         '--font-display': 'var(--font-poppins-base)',
         '--font-sans': 'var(--font-poppins-base)'

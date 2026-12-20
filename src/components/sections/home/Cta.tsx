@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useApproaching } from "./useApproaching";
 import { homeContent } from "@/content/home";
 import Link from "@/components/ui/SiteLink";
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
 
-import { useEffect } from "react";
 
 export default function Cta() {
+  const { ref, near } = useApproaching();
   const { cta } = homeContent;
   const [isHovered, setIsHovered] = useState(false);
   const [pixelState, setPixelState] = useState<Map<number, 'solid' | 'light'>>(new Map());
@@ -47,8 +48,8 @@ export default function Cta() {
          <div className="absolute inset-0 bg-[linear-gradient(to_right,#f4f4f5_1px,transparent_1px),linear-gradient(to_bottom,#f4f4f5_1px,transparent_1px)] bg-[size:64px_64px] z-0 pointer-events-none" />
          
          {/* Interactive Grid Cells */}
-         <div className="absolute inset-0 flex flex-wrap content-start">
-            {Array.from({ length: 600 }).map((_, i) => {
+         <div ref={ref} className="absolute inset-0 flex flex-wrap content-start">
+            {near && Array.from({ length: 600 }).map((_, i) => {
                const pState = (isHovered ? pixelState.get(i) : undefined);
                
                let bgClass = '';

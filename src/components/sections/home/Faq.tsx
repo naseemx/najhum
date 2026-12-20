@@ -2,7 +2,6 @@
 
 import AccentText from "@/components/ui/AccentText";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { homeContent } from "@/content/home";
 import { Plus, Minus, ChevronDown } from "lucide-react";
 
@@ -29,6 +28,7 @@ export default function Faq() {
         }`}
       >
         <button
+          aria-expanded={isOpen}
           onClick={() => toggleOpen(index)}
           className="w-full flex items-center justify-between text-left px-5 py-4 sm:px-6 sm:py-5 focus-visible:outline-none cursor-pointer"
         >
@@ -45,21 +45,13 @@ export default function Faq() {
           </div>
         </button>
         
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="overflow-hidden"
-            >
-              <div className="px-6 sm:px-8 pb-8 pt-0 text-zinc-500 leading-relaxed max-w-3xl">
-                {item.answer}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div inert={!isOpen} className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="px-6 sm:px-8 pb-8 pt-0 text-zinc-500 leading-relaxed max-w-3xl">
+              {item.answer}
+            </div>
+          </div>
+        </div>
       </div>
     );
   };
@@ -86,38 +78,27 @@ export default function Faq() {
         <div className="flex flex-col gap-4">
           {initialItems.map((item, index) => renderFaqItem(item, index))}
 
-          <AnimatePresence>
-            {showAll && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="flex flex-col gap-4 overflow-hidden"
-              >
-                {remainingItems.map((item, relIndex) =>
-                  renderFaqItem(item, initialItems.length + relIndex)
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+        </div>
+        <div inert={!showAll} className={`grid transition-[grid-template-rows,opacity] duration-[350ms] ease-in-out ${showAll ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex flex-col gap-4 pt-4">
+              {remainingItems.map((item, relIndex) => renderFaqItem(item, initialItems.length + relIndex))}
+            </div>
+          </div>
         </div>
 
         {/* Expand / Collapse Button */}
         {faq.items.length > 5 && (
           <div className="flex justify-center mt-8">
             <button
+              aria-expanded={showAll}
               onClick={() => setShowAll((prev) => !prev)}
               className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 text-zinc-800 text-sm font-semibold shadow-sm hover:shadow transition-all duration-300 group cursor-pointer"
             >
               <span>{showAll ? "View Less" : "View More Questions"}</span>
-              <motion.div
-                animate={{ rotate: showAll ? 180 : 0 }}
-                transition={{ duration: 0.3 }}
-                className="flex items-center justify-center"
-              >
+              <div className={`flex items-center justify-center transition-transform duration-300 ${showAll ? "rotate-180" : ""}`}>
                 <ChevronDown className="w-4 h-4 text-zinc-500 group-hover:text-zinc-900 transition-colors" />
-              </motion.div>
+              </div>
             </button>
           </div>
         )}

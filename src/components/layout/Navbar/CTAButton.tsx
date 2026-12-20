@@ -1,5 +1,5 @@
 import { AntiMetalButton } from "@/components/ui/anti-metal-button";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 
 export function CTAButton() {
   return (

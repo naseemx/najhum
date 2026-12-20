@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/SiteLink";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import type { PublishedSolutionItem } from "./menu-data";
@@ -10,7 +10,6 @@ import { MobileNav } from "./MobileNav";
 import { Search } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { loadSolutions } from './load-solutions';
-import './search.css';
 import { CTAButton } from "./CTAButton";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";

@@ -3,7 +3,6 @@
 import AccentText from "@/components/ui/AccentText";
 import HomePlatformCards from "./HomePlatformCards";
 import React, { useRef, useState } from "react";
-import {poppins} from "@/styles/fonts";
 import { homeContent } from "@/content/home";
 
 
@@ -14,7 +13,7 @@ export default function Platforms() {
 
   return (
     <section id="platforms" aria-label="Enterprise platforms and the 3C methodology"
-      className={`relative w-full pt-16 sm:pt-24 lg:pt-32 pb-0 text-zinc-900 ${poppins.variable} ${poppins.className} z-10`}
+      className={`relative w-full pt-16 sm:pt-24 lg:pt-32 pb-0 text-zinc-900 font-poppins z-10`}
       style={{
         '--font-display': 'var(--font-poppins-base)',
         '--font-sans': 'var(--font-poppins-base)'

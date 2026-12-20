@@ -1,4 +1,5 @@
 'use client';
+import './search.css';
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/ui/SiteLink';
 import { useRouter } from 'next/navigation';

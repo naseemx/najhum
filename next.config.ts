@@ -18,11 +18,17 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   async headers() {
     // Change the URL whenever the bytes of a versioned image change.
-    return ["/logo/v1/:path*", "/logo/logo.v1.webp", "/logo/logo.v1.png", "/og-image.v1.png", "/og-image.v2.png",
-      "/home-hero/three-r128.js", "/home-hero/city-:device.v1.webp"].map(source => ({
+    const immutable = ["/logo/v1/:path*", "/logo/logo.v1.webp", "/logo/logo.v1.png", "/og-image.v1.png", "/og-image.v2.png",
+      "/home-hero/three-r128.js", "/home-hero/city-:device.v1.webp", "/home-hero/world-map.v1.svg"].map(source => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     }));
+    // Unversioned marks can be replaced in place. Revalidate after one day.
+    const marks = ["logos", "platforms", "iogreen"].map(folder => ({
+      source: `/home-hero/${folder}/:path*`,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    }));
+    return [...immutable, ...marks];
   },
   async redirects() {
     return [

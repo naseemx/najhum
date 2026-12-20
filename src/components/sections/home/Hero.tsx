@@ -36,6 +36,10 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
 
   return (
     <section className="najhum-home-hero no3d" id="hero" aria-label="Connected infrastructure">
+      {/* Match the picture sources so only the current viewport downloads a preview. */}
+      <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-mobile.v1.webp" media="(width <= 720px)" />
+      <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-tablet.v1.webp" media="(720px < width <= 1080px)" />
+      <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-desktop.v1.webp" media="(width > 1080px)" />
       <HomeCityRuntime />
       <div className="grid-bg" aria-hidden="true" />
       <div className="city-stage" aria-hidden="true">

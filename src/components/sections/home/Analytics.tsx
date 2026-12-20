@@ -1,5 +1,5 @@
 import { homeContent } from "@/content/home";
-import AnalyticsParallaxRow from "./AnalyticsParallaxRow";
+import AnalyticsParallaxRow from "./DeferredParallaxRow";
 
 // Reusable card for the analytics data
 function AnalyticsCard({ data, label }: { data: { title: string; description: string; kpiValue: string }, label?: string }) {
