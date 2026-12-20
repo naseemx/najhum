@@ -38,7 +38,16 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
     <section className="najhum-home-hero no3d" id="hero" aria-label="Connected infrastructure">
       <HomeCityRuntime />
       <div className="grid-bg" aria-hidden="true" />
-      <canvas id="twin" aria-hidden="true" />
+      <link rel="preload" as="script" href="/home-hero/three-r128.js" fetchPriority="low" />
+      <div className="city-stage" aria-hidden="true">
+        <canvas id="twin" />
+        <picture>
+          <source media="(max-width: 720px)" srcSet="/home-hero/city-mobile.v1.webp" />
+          <source media="(max-width: 1080px)" srcSet="/home-hero/city-tablet.v1.webp" />
+          {/* Static first frame stays visible until WebGL has drawn the city. */}
+          <img src="/home-hero/city-desktop.v1.webp" alt="" fetchPriority="high" />
+        </picture>
+      </div>
       <div className="twin-fade" aria-hidden="true" />
       <div className="illu">Illustrative digital twin</div>
       <div className="wrap hero-in">
@@ -80,7 +89,7 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
           <div className="marq"><div className="marq-t">
             {[...logos, ...logos].map(([file, name], index) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${file}-${index}`} src={`${assets}/logos/${file}`} alt={index < logos.length ? name : ""} aria-hidden={index >= logos.length ? true : undefined} decoding="async" />
+              <img key={`${file}-${index}`} src={`${assets}/logos/${file}`} alt={index < logos.length ? name : ""} aria-hidden={index >= logos.length ? true : undefined} decoding="async" loading="lazy" fetchPriority="low" />
             ))}
           </div></div>
         </div>

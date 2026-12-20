@@ -1,8 +1,8 @@
 // The supplied r128 city model, scoped to the homepage hero.
 /* eslint-disable */
 export function mountHomeCity(hero, T) {
-  var cv=hero.querySelector('#twin');
-  var RM=matchMedia('(prefers-reduced-motion:reduce)').matches, LOW=Math.min(screen.width,screen.height)<760;
+  var cv=hero.querySelector('#twin'), stage=cv.parentElement;
+  var RM=matchMedia('(prefers-reduced-motion:reduce)').matches, LOW=stage.clientWidth<760||Math.min(screen.width,screen.height)<760;
   const cleanups = [];
   const controller = new AbortController();
   const signal = controller.signal;
@@ -20,7 +20,7 @@ export function mountHomeCity(hero, T) {
   try {
   var R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   cleanups.push(() => { R.dispose(); R.forceContextLoss(); });
-  R.setPixelRatio(Math.min(devicePixelRatio,LOW?1.5:1.75));
+  R.setPixelRatio(Math.min(devicePixelRatio,LOW?1.25:1.5));
   R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.12;
   R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
   var S=new T.Scene(), C=new T.PerspectiveCamera(33,1,3,9000);
@@ -69,7 +69,7 @@ export function mountHomeCity(hero, T) {
 
   S.add(new T.HemisphereLight(0x8497c4,0x1c2233,.95));
   var sun=new T.DirectionalLight(0xffc49a,1.25);sun.position.copy(SUN).multiplyScalar(900);sun.castShadow=true;
-  sun.shadow.mapSize.set(LOW?2048:4096,LOW?2048:4096);var sc=sun.shadow.camera;sc.left=-520;sc.right=520;sc.top=520;sc.bottom=-520;sc.near=100;sc.far=2000;sun.shadow.bias=-.0006;sun.shadow.normalBias=.5;S.add(sun);
+  sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);var sc=sun.shadow.camera;sc.left=-520;sc.right=520;sc.top=520;sc.bottom=-520;sc.near=100;sc.far=2000;sun.shadow.bias=-.0006;sun.shadow.normalBias=.5;S.add(sun);
   var fill=new T.DirectionalLight(0x5f8cff,.6);fill.position.set(400,300,500);S.add(fill);
 
   /* ================= FACADES ================= */
@@ -426,16 +426,20 @@ export function mountHomeCity(hero, T) {
 
   /* ================= CAMERA + UI ================= */
   var W,H,mobile;
-  function size(){W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;mobile=W<760;R.setSize(W,H,false);C.aspect=W/H;C.fov=mobile?40:33;
+  function size(){
+    const width=cv.clientWidth,height=cv.clientHeight;
+    if(!width||!height||(width===W&&height===H))return;
+    W=width;H=height;mobile=W<760;R.setSize(W,H,false);C.aspect=W/H;C.fov=mobile?40:33;
     VO.cx=VO.cy=null;C.updateProjectionMatrix();if(POST)POST.size(W,H);}
   var VO={x:.13,y:-.03,cx:null,cy:null};
   function vo(k){var tx=mobile?0:(FOC==null?.13:.17),ty=mobile?(FOC==null?0:.16):(FOC==null?-.03:.1);VO.x+=(tx-VO.x)*k;VO.y+=(ty-VO.y)*k;if(VO.cx===null||Math.abs(VO.cx-VO.x)>.0005||Math.abs(VO.cy-VO.y)>.0005){VO.cx=VO.x;VO.cy=VO.y;C.setViewOffset(W,H,-W*VO.x,H*VO.y,W,H);}}
-  hero.classList.remove('no3d');
+  let firstFrame=true;
   window.addEventListener('resize',size,{signal});
   const resizeObserver = new ResizeObserver(size);
   resizeObserver.observe(cv);
   cleanups.push(() => resizeObserver.disconnect());
   size();
+  if(mobile)VO.x=VO.y=0;
 
   var FOC=null;
   var tags=[].slice.call(hero.querySelectorAll('.tag')),route=[].slice.call(hero.querySelectorAll('.route span')),plats=[].slice.call(hero.querySelectorAll('.plat'));
@@ -471,11 +475,19 @@ export function mountHomeCity(hero, T) {
 
   var visible=true;
   const visibilityObserver = new IntersectionObserver(function(e){visible=e[0].isIntersecting});
-  visibilityObserver.observe(hero);
+  visibilityObserver.observe(stage);
   cleanups.push(() => visibilityObserver.disconnect());
   cv.addEventListener("webglcontextlost", dispose, {signal});
   var t0=performance.now(),TL=L+240,camP=null,camT=new T.Vector3(),wantP=new T.Vector3(),wantT=new T.Vector3(),lastT=0;
-  function frame(now){if(disposed)return;frameId=requestAnimationFrame(frame);if(!visible||document.hidden)return;if(cv.clientWidth!==W||cv.clientHeight!==H)size();var t=RM?8:(now-t0)/1000,dt=Math.min(.1,Math.max(.001,t-lastT));lastT=t;
+  let lastDraw=-Infinity;
+  function frame(now){
+    if(disposed)return;
+    frameId=requestAnimationFrame(frame);
+    if(!visible||document.hidden||!W||!H)return;
+    // Limit continuous rendering while keeping zoom transitions responsive.
+    if(now-lastDraw<1000/(LOW?30:60)-1)return;
+    lastDraw=now;
+    var t=RM?8:(now-t0)/1000,dt=Math.min(.1,Math.max(.001,t-lastT));lastT=t;
     if(FOC===null){var ang=.62+Math.sin(t*.045)*.12, d=mobile?980:900, hy=(mobile?300:250)+Math.sin(t*.03)*12;
       wantP.set(Math.sin(ang)*d,hy,Math.cos(ang)*d+HZ*.5);wantT.set(0,mobile?95:78,HZ*.4);}
     else{var f=DET[FOC],oa=Math.sin(t*.16)*.1,ox=f.pos[0]-f.tg[0],oz=f.pos[2]-f.tg[2],zm=mobile?1.25:1;
@@ -493,9 +505,11 @@ export function mountHomeCity(hero, T) {
     chg[5].material.emissiveIntensity=.8+.6*Math.sin(t*6);
     var pu=(t*.7)%1;ring.scale.setScalar(26+pu*46);ring.material.opacity=(1-pu)*.9;beam.material.opacity=.55+.25*Math.sin(t*3);
     if(POST)POST.render(t);else R.render(S,C);
+    if(firstFrame){hero.classList.remove('no3d');firstFrame=false;}
+    const left=stage.offsetLeft,top=stage.offsetTop;
     tags.forEach(function(el,i){v.copy(anchors[i]).project(C);
-      var x=(v.x*.5+.5)*W+cv.offsetLeft,y=(-v.y*.5+.5)*H+cv.offsetTop;
-      if(mobile){var cd=el.lastElementChild,cw=cd.offsetWidth,lx=Math.max(12-x,Math.min(-cw/2,W-12-x-cw));el.classList.add('u');el.classList.remove('l');cd.style.left=lx+'px';}else{el.classList.remove('u');el.lastElementChild.style.left='';el.classList.toggle('l',x+290>cv.offsetLeft+W);el.classList.toggle('hi',y+90>cv.offsetTop+H-90);}
+      var x=(v.x*.5+.5)*W+left,y=(-v.y*.5+.5)*H+top;
+      if(mobile){var cd=el.lastElementChild,cw=cd.offsetWidth,lx=Math.max(12-x,Math.min(-cw/2,W-12-x-cw));el.classList.add('u');el.classList.remove('l');cd.style.left=lx+'px';}else{el.classList.remove('u');el.lastElementChild.style.left='';el.classList.toggle('l',x+290>left+W);el.classList.toggle('hi',y+90>top+H-90);}
       el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';});
   }
   frameId=requestAnimationFrame(frame);

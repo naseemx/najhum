@@ -48,9 +48,13 @@ export default function HomeCityRuntime() {
         if (!cancelled) console.warn("Homepage digital twin unavailable", error);
       }
     };
-    void start();
+    // Let the server-rendered hero paint before starting the interactive scene.
+    const paint = requestAnimationFrame(() => {
+      if (!cancelled) void start();
+    });
     return () => {
       cancelled = true;
+      cancelAnimationFrame(paint);
       dispose?.();
     };
   }, []);
