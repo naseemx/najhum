@@ -5,6 +5,7 @@ import localFont from 'next/font/local';
 export const inter = localFont({
   src: './fonts/inter-latin-variable.woff2',
   weight: '300 700',
+  preload: false,
   style: 'normal',
   variable: '--font-sans-base',
   display: 'swap',
@@ -13,6 +14,7 @@ export const inter = localFont({
 export const outfit = localFont({
   src: './fonts/outfit-latin-variable.woff2',
   weight: '400 900',
+  preload: false,
   style: 'normal',
   variable: '--font-display-base',
   display: 'swap',

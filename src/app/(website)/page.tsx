@@ -28,7 +28,7 @@ export default async function Home() {
           <About />
           <Platforms />
         </div>
-        <div className="relative z-20 bg-white">
+        <div className="home-lower relative z-20 bg-white">
           <Impact />
           <WhyChoose />
           <Analytics />

@@ -36,9 +36,8 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
 
   return (
     <section className="najhum-home-hero no3d" id="hero" aria-label="Connected infrastructure">
-      {/* Match the picture sources so only the current viewport downloads a preview. */}
-      <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-mobile.v1.webp" media="(width <= 720px)" />
-      <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-tablet.v1.webp" media="(720px < width <= 1080px)" />
+      {/* Only desktop paints the city behind the heading. On narrow screens the
+          picture follows the text, so let CSS and text win the first requests. */}
       <link rel="preload" as="image" fetchPriority="high" href="/home-hero/city-desktop.v1.webp" media="(width > 1080px)" />
       <HomeCityRuntime />
       <div className="grid-bg" aria-hidden="true" />
@@ -48,7 +47,7 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
           <source media="(max-width: 720px)" srcSet="/home-hero/city-mobile.v1.webp" />
           <source media="(max-width: 1080px)" srcSet="/home-hero/city-tablet.v1.webp" />
           {/* Static first frame stays visible until WebGL has drawn the city. */}
-          <img src="/home-hero/city-desktop.v1.webp" alt="" fetchPriority="high" />
+          <img src="/home-hero/city-desktop.v1.webp" alt="" decoding="async" />
         </picture>
       </div>
       <div className="twin-fade" aria-hidden="true" />
@@ -67,7 +66,7 @@ export default function Hero({ heading, headingAccent }: HeroHeading) {
               <a key={platform.name} className="plat" data-p={index} href={platform.href}>
                 {/* The prototype uses unoptimized marks with their original colors. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <i className={platform.soon ? undefined : "lg"}><img src={`${assets}/${platform.icon}`} alt="" /></i>
+                <i className={platform.soon ? undefined : "lg"}><img src={`${assets}/${platform.icon}`} alt="" decoding="async" fetchPriority="low" /></i>
                 <div><span>{platform.name}{platform.soon && <> <em className="soon">Soon</em></>}</span><small>{platform.caption}</small></div>
               </a>
             ))}

@@ -170,5 +170,11 @@
 @media (prefers-reduced-motion:reduce){.najhum-home-hero *{animation:none!important;transition:none!important}}
 
 @media (scripting: enabled) {
+  /* Skip initial layout of the second group, well beyond the sticky intro.
+     Keep its HTML and anchor targets available, including without JavaScript. */
+  .home-fonts-pending > .home-lower {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 4500px;
+  }
   .home-fonts-pending { --font-poppins-base: var(--font-sans-base); }
 }
