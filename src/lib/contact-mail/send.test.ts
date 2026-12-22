@@ -27,3 +27,27 @@ it('rejects extra recipients and header injection', () => {
   expect(settingsSchema.safeParse({...defaults,recipient:'a@example.com,b@example.com'}).success).toBe(false);
   expect(settingsSchema.safeParse({...defaults,team:{...defaults.team,subject:'Hello\r\nBcc: other@example.com'}}).success).toBe(false);
 });
+
+it('embeds the PNG in both MIME messages and keeps the receipt transactional', async () => {
+  vi.stubEnv('SMTP_PASS', 'mock');
+  mocks.read.mockResolvedValue(defaults);
+  mocks.sendMail.mockClear();
+  await sendContactEmails(sample, 'lead1234567890');
+  const { default: nodemailer } = await vi.importActual<typeof import('nodemailer')>('nodemailer');
+  const stream = nodemailer.createTransport({ streamTransport: true, buffer: true, disableFileAccess: true, disableUrlAccess: true });
+  expect(mocks.sendMail).toHaveBeenCalledTimes(2);
+  for (const [mail] of mocks.sendMail.mock.calls) {
+    const { cid, content } = mail.attachments[0];
+    expect(content.subarray(1, 4).toString()).toBe('PNG');
+    expect(mail.html).toContain('src="cid:' + cid + '"');
+    expect(mail.text).toContain('NJ-1234567890');
+    const mime = (await stream.sendMail(mail)).message.toString();
+    expect(mime).toContain('multipart/related');
+    expect(mime).toContain('Content-ID: <' + cid + '>');
+    expect(mime).toContain('Content-Disposition: inline');
+    expect(mime).toContain('Content-Type: image/png');
+  }
+  const [team, customer] = mocks.sendMail.mock.calls.map(([message]) => message);
+  expect(team.html).toContain('/admin/customers');
+  expect(customer.html + customer.text).not.toMatch(/Explore our solutions|\/solutions|\/admin/);
+});
