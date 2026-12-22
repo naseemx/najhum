@@ -1,6 +1,6 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import { sample } from './sample';
-import { defaults, sender, settingsSchema } from './templates';
+import { defaults, renderEmail, sender, settingsSchema } from './templates';
 import { sendContactEmails } from './send';
 
 const mocks = vi.hoisted(() => ({ sendMail: vi.fn(), read: vi.fn() }));
@@ -40,8 +40,13 @@ it('embeds the PNG in both MIME messages and keeps the receipt transactional', a
     const { cid, content } = mail.attachments[0];
     expect(content.subarray(1, 4).toString()).toBe('PNG');
     expect(mail.html).toContain('src="cid:' + cid + '"');
+    expect(mail.html).not.toMatch(/<img[^>]+src="(?:https?:|data:)/);
+    expect(content.readUInt32BE(16)).toBe(236);
+    expect(content.readUInt32BE(20)).toBe(84);
+    expect(renderEmail(defaults, 'customer', sample).html).toContain('data:image/png;base64,' + content.toString('base64'));
     expect(mail.text).toContain('NJ-1234567890');
     const mime = (await stream.sendMail(mail)).message.toString();
+    expect(mime.replace(/\s/g, '')).toContain(content.toString('base64'));
     expect(mime).toContain('multipart/related');
     expect(mime).toContain('Content-ID: <' + cid + '>');
     expect(mime).toContain('Content-Disposition: inline');

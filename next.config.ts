@@ -16,7 +16,6 @@ if (process.env.R2_PUBLIC_URL) {
 const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
-  outputFileTracingIncludes: { '/api/contact': ['./public/logo/najhum-logo.png'] },
   async headers() {
     // Change the URL whenever the bytes of a versioned image change.
     const immutable = ["/logo/v1/:path*", "/logo/logo.v1.webp", "/logo/logo.v1.png", "/og-image.v1.png", "/og-image.v2.png",
