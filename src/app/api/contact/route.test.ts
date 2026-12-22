@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-const mocks = vi.hoisted(() => ({ verify: vi.fn(), create: vi.fn() }));
+const mocks = vi.hoisted(() => ({ verify: vi.fn(), create: vi.fn(), after: vi.fn(), send: vi.fn() }));
+vi.mock("next/server", async importOriginal => ({ ...await importOriginal<typeof import("next/server")>(), after: mocks.after }));
+vi.mock("@/lib/contact-mail/send", () => ({ sendContactEmails: mocks.send }));
 vi.mock("@/lib/security/turnstile", () => ({ verifyTurnstileToken: mocks.verify }));
 vi.mock("@/lib/db/prisma", () => ({ prisma: { customer: { create: mocks.create } } }));
 import { POST } from "./route";
@@ -37,6 +39,9 @@ it("accepts a submission only after server verification succeeds", async () => {
   expect((await POST(request({
     turnstileToken: "verified-token", companyName: " Test Company ", phoneCountryCode: "+971", phone: " 5550000 ",
   }))).status).toBe(200);
+  expect(mocks.after).toHaveBeenCalledOnce();
+  await mocks.after.mock.calls[0][0]();
+  expect(mocks.send).toHaveBeenCalledWith(expect.objectContaining({ email: valid.email }), "test-lead");
   expect(mocks.verify).toHaveBeenCalledWith("verified-token", undefined);
   expect(mocks.create).toHaveBeenCalledExactlyOnceWith({
     data: {
@@ -53,6 +58,7 @@ it("reports a save failure after successful verification instead of confirming r
   mocks.create.mockRejectedValue(new Error("database connection details"));
 
   const response = await POST(request({ turnstileToken: "verified-token" }));
+  expect(mocks.after).not.toHaveBeenCalled();
   expect(response.status).toBe(500);
   expect(await response.json()).toEqual({
     error: "We could not save your enquiry. Please try again, or email info@najhumgroup.com.",

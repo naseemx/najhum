@@ -3,7 +3,7 @@ import { siteConfig } from '@/config/site';
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Layers, Plus, X, Package, Users, BookOpen, BriefcaseBusiness, SearchCheck } from "lucide-react";
+import { Mail, LayoutDashboard, Layers, Plus, X, Package, Users, BookOpen, BriefcaseBusiness, SearchCheck } from "lucide-react";
 import { LogoutButton } from "@/components/admin/auth/LogoutButton";
 
 export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
@@ -16,6 +16,7 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
     { name: "Products", href: "/admin/products", icon: Package, active: pathname.startsWith("/admin/products") },
     { name: "SEO", href: "/admin/seo", icon: SearchCheck, active: pathname === "/admin/seo" },
     { name: "Customers / Leads", href: "/admin/customers", icon: Users, active: pathname.startsWith("/admin/customers") },
+    { name: "Contact emails", href: "/admin/emails", icon: Mail, active: pathname === "/admin/emails" },
   ];
   return (
     <div className="flex h-full flex-col border-r border-slate-200/70 bg-white">

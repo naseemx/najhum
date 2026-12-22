@@ -17,6 +17,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pageLabel =
     pathname === "/admin/dashboard"
       ? "Overview"
+      : pathname === "/admin/emails" ? "Contact emails"
       : pathname.startsWith("/admin/customers")
       ? "Customers & Leads"
       : pathname.startsWith("/admin/portfolio")

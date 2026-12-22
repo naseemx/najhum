@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { sendContactEmails } from "@/lib/contact-mail/send";
+import { mailbox } from "@/lib/contact-mail/templates";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyTurnstileToken } from "@/lib/security/turnstile";
 
@@ -47,9 +49,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Basic email format check
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
+    if (!mailbox.safeParse(email).success) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
         { status: 400 }
@@ -98,8 +98,7 @@ export async function POST(request: NextRequest) {
       ? `${phoneCountryCode || "+971"} ${phone.trim()}`
       : "Not provided";
 
-    await prisma.customer.create({
-      data: {
+    const data = {
         name: fullName.trim(),
         companyName: companyName?.trim() || null,
         email: email.trim(),
@@ -110,9 +109,9 @@ export async function POST(request: NextRequest) {
         goals: goals.trim(),
         source: "contact_form",
         verified: true,
-      },
-      select: { id: true },
-    });
+    };
+    const lead = await prisma.customer.create({ data, select: { id: true } });
+    after(() => sendContactEmails(data, lead.id));
 
     return NextResponse.json({
       success: true,
