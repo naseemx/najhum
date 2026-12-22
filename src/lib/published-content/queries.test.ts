@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
-  cache: vi.fn((read: unknown, _keys: string[], _options: unknown) => read),
+  cache: vi.fn<(read: unknown, keys: string[], options: unknown) => unknown>(read => read),
 }));
 vi.mock('@/lib/db/prisma', () => ({ prisma: { $queryRaw: mocks.query } }));
 vi.mock('next/cache', () => ({ unstable_cache: mocks.cache }));
@@ -25,8 +25,8 @@ it('shares the existing publication invalidation tag across both projections', a
   await getPublishedPage('products', 'meter');
   await getPublishedAssets('products', 'meter', 'live');
   expect(mocks.cache.mock.calls.map(([, keys, options]) => [keys, options])).toEqual([
-    [['public-page-projection-v1'], { tags: ['published-page:products:meter'], revalidate: 3600 }],
-    [['public-assets-projection-v1'], { tags: ['published-page:products:meter'], revalidate: 3600 }],
+    [['public-page-projection-v1'], { tags: ['published-page:products:meter'], revalidate: 86400 }],
+    [['public-assets-projection-v1'], { tags: ['published-page:products:meter'], revalidate: 86400 }],
   ]);
 });
 

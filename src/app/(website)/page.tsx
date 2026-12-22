@@ -15,6 +15,8 @@ import Partners from "@/components/sections/home/Partners";
 import Faq from "@/components/sections/home/Faq";
 import Cta from "@/components/sections/home/Cta";
 
+export const revalidate = 86400;
+
 export async function generateMetadata() { return managedPageMetadata(pageSeo.home); }
 
 export default async function Home() {

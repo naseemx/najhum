@@ -11,6 +11,7 @@ export function revalidateSolutions(...slugs: (string | undefined)[]) {
   }
   revalidatePath('/admin/solutions');
   revalidatePath('/solutions');
+  revalidatePath('/api/solutions/published');
   for (const platform of ['iotrics', 'evoltics', 'cropifai']) revalidatePath(`/platforms/${platform}`);
   revalidatePath('/sitemap.xml');
 }

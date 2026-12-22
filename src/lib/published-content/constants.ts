@@ -3,7 +3,7 @@ export const SOLUTION_CONTENT_TAG = 'published-solutions-v1';
 export const PRODUCT_TAXONOMY_TAG = 'published-product-taxonomy';
 export const BLOG_LIST_TAG = 'public-blog-list';
 export const PORTFOLIO_LIST_TAG = 'public-portfolio-list';
-export const PUBLISHED_PAGE_TTL = 3600;
+export const PUBLISHED_PAGE_TTL = 86400;
 export type PublishedKind = 'products' | 'solutions' | 'portfolio';
 
 export function publishedPageTag(kind: PublishedKind, slug: string) {

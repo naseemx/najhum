@@ -28,7 +28,7 @@ vi.mock('@/components/blog/BlogArticle', () => ({
     PostCard: ({ post }: { post: { title: string } }) => post.title,
 }));
 
-import BlogsPage from '@/app/(website)/blogs/page';
+import BlogsPage from '@/app/(website)/blogs/listing';
 
 it('renders paginated cards on the first page without the All articles link list', async () => {
     const html = renderToStaticMarkup(await BlogsPage({ searchParams: Promise.resolve({}) }));

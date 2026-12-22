@@ -13,6 +13,7 @@ export async function GET(_request:Request,{params}:Context){
  const source=script ? assets.scripts?.[Number(script[1])] : assets.css;
  const body=typeof source==='string' && !script ? preparePublishedCss(source,kind as PublishedKind,assets.slug) : source;
  if(typeof source!=='string')return missing();
- return new Response(body,{headers:{'Content-Type':file==='page.css'?'text/css; charset=utf-8':'application/javascript; charset=utf-8','Cache-Control':'public, max-age=300, s-maxage=300','X-Content-Type-Options':'nosniff'}});
+ // Each publication has a new revision URL. Keep the shared cache short for withdrawals.
+ return new Response(body,{headers:{'Content-Type':file==='page.css'?'text/css; charset=utf-8':'application/javascript; charset=utf-8','Cache-Control':'public, max-age=31536000, immutable, s-maxage=300','X-Content-Type-Options':'nosniff'}});
 }
 function missing(){return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});}

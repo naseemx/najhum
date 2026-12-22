@@ -13,7 +13,7 @@ export async function readSeoSettings(): Promise<SeoSettings> {
   return record ? seoSettingsSchema.parse(record.value) : defaultSeoSettings;
 }
 
-const cachedSeoSettings = unstable_cache(readSeoSettings, [SEO_TAG], { tags: [SEO_TAG], revalidate: 3600 });
+const cachedSeoSettings = unstable_cache(readSeoSettings, [SEO_TAG], { tags: [SEO_TAG], revalidate: 86400 });
 export const getSeoSettings = cache(async (): Promise<SeoSettings> => {
   try { return await cachedSeoSettings(); }
   catch { return defaultSeoSettings; }

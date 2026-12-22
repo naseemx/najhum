@@ -16,7 +16,7 @@ async function readCatalogProducts(){
 export const catalogProductSelect={id:true,slug:true,name:true,modelCode:true,description:true,imageUrl:true,platforms:true,brochureUrl:true,features:true,categoryAssignments:{select:{categoryId:true}},filterAssignments:{select:{optionId:true}}} as const;
 const publicTaxonomy=unstable_cache(()=>readTaxonomy(true),['public-product-taxonomy-v2'],{tags:[PRODUCT_TAXONOMY_TAG],revalidate:PUBLISHED_PAGE_TTL});
 export function getTaxonomy(activeOnly=false){return activeOnly?publicTaxonomy():readTaxonomy(false);}
-export const getCatalogProducts=unstable_cache(readCatalogProducts,['public-product-catalog-v2'],{tags:[PRODUCT_CONTENT_TAG],revalidate:300});
+export const getCatalogProducts=unstable_cache(readCatalogProducts,['public-product-catalog-v2'],{tags:[PRODUCT_CONTENT_TAG],revalidate:21600});
 export function getRelatedCatalogProducts(sourceId: string) {
  return unstable_cache(async (id: string) => {
  const rows=await prisma.relatedProduct.findMany({where:{sourceId:id,target:listedProducts},orderBy:{position:'asc'},select:{target:{select:catalogProductSelect}}});

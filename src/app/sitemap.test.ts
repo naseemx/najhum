@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock('next/cache', () => ({ unstable_cache: (read: unknown) => read }));
+vi.mock('next/server', () => ({ connection: vi.fn() }));
+import { connection } from 'next/server';
 const db=vi.hoisted(()=>({solutions:vi.fn(),products:vi.fn(),blogs:vi.fn(),settings:vi.fn(),projects:vi.fn(),portfolioSettings:vi.fn()}));
-vi.mock("@/lib/db/prisma",()=>({prisma:{solution:{findMany:db.solutions},product:{findMany:db.products},blogPost:{findMany:db.blogs},blogSettings:{findUnique:db.settings},portfolioProject:{findMany:db.projects},portfolioSettings:{findUnique:db.portfolioSettings}}}));
+vi.mock("@/lib/db/prisma",()=>({prisma:{$queryRaw: (parts: TemplateStringsArray, join: { sql: string }) =>
+  (join.sql.includes('"Solution"') ? db.solutions : db.products)(parts.join('')), blogPost:{findMany:db.blogs},blogSettings:{findUnique:db.settings},portfolioProject:{findMany:db.projects},portfolioSettings:{findUnique:db.portfolioSettings}}}));
 import sitemap from "./sitemap";
 beforeEach(()=>{vi.resetAllMocks();db.blogs.mockResolvedValue([]);db.settings.mockResolvedValue(null);db.projects.mockResolvedValue([]);db.portfolioSettings.mockResolvedValue(null);});
 describe("public sitemap",()=>{
@@ -14,13 +17,13 @@ describe("public sitemap",()=>{
     expect(urls).not.toContain('https://www.najhumgroup.com/demo');
     expect(urls).toContain('https://www.najhumgroup.com/solutions/cold-storage');
     expect(urls).not.toContain('https://www.najhumgroup.com/platforms');
-    expect(db.solutions).toHaveBeenCalledWith(expect.objectContaining({where:{isListed:true,isDraft:false,contentMode:'HTML',publishedRevisionId:{not:null}}}));
-    expect(db.products).toHaveBeenCalledWith(expect.objectContaining({where:{isListed:true,isDraft:false,contentMode:'HTML',publishedRevisionId:{not:null}}}));
+    expect(db.solutions).toHaveBeenCalledWith(expect.stringContaining('NOT p."isDraft" AND p."isListed"'));
+    expect(db.products).toHaveBeenCalledWith(expect.stringContaining('NOT p."isDraft" AND p."isListed"'));
   });
   it("keeps static pages discoverable if the database is unavailable",async()=>{
     db.solutions.mockRejectedValue(new Error('unavailable'));db.products.mockRejectedValue(new Error('unavailable'));
     const urls=(await sitemap()).map(entry=>entry.url);
-    expect(urls).toHaveLength(12);expect(urls).toContain('https://www.najhumgroup.com/privacy-policy');
+    expect(connection).toHaveBeenCalledOnce();expect(urls).toHaveLength(12);expect(urls).toContain('https://www.najhumgroup.com/privacy-policy');
   });
 });
 

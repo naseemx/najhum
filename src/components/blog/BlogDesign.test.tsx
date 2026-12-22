@@ -9,7 +9,7 @@ vi.mock('@/lib/blog/server', async () => {
     const { blogSettingsSchema } = await import('@/lib/blog/schema');
     return { publicBlogWhere: { isDraft: false, publishedAt: { not: null } }, getBlogSettings: async () => blogSettingsSchema.parse({}) };
 });
-import BlogsPage from '@/app/(website)/blogs/page';
+import BlogsPage from '@/app/(website)/blogs/listing';
 import BlogEditor from '@/components/admin/blogs/BlogEditor';
 import BlogArticle from './BlogArticle';
 import { blogInputSchema } from '@/lib/blog/schema';

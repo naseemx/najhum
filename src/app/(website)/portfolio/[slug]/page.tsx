@@ -6,7 +6,7 @@ import { absoluteSiteUrl, buildMetadata, pageSchema } from '@/lib/seo';
 import StructuredData from '@/components/seo/StructuredData';
 import PublishedHtml from '@/components/solutions/published/PublishedHtml';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 export async function generateStaticParams() { return []; }
 const published = (slug: string) => getPublishedPageForNavigation('portfolio', slug);
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{

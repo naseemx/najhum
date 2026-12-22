@@ -8,7 +8,7 @@ import { blogMetadata } from '@/lib/blog/metadata';
 import { siteConfig } from '@/config/site';
 import BlogArticle, { PostCard } from '@/components/blog/BlogArticle';
 import StructuredData from '@/components/seo/StructuredData';
-export const revalidate = 3600;
+export const revalidate = 86400;
 export async function generateStaticParams() { return []; }
 type Props = {
     params: Promise<{

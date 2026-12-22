@@ -6,6 +6,7 @@ const request=(file:string,revision='live',kind='products')=>GET(new Request('ht
 beforeEach(()=>{get.mockReset();get.mockImplementation(async (_kind,_slug,revision)=>revision==='live'?{slug:'meter',css:'.meter{color:blue}',scripts:['window.example=1;','window.example+=1;']}:null);});
 it('serves original CSS and JavaScript independently with versioned cacheable URLs',async()=>{
  const css=await request('page.css');expect(await css.text()).toBe('.meter{color:blue}');expect(css.headers.get('Content-Type')).toContain('text/css');expect(css.headers.get('Cache-Control')).toContain('s-maxage=300');
+ expect(css.headers.get('Cache-Control')).toContain('max-age=31536000, immutable');
  const js=await request('script-1.js');expect(await js.text()).toBe('window.example+=1;');expect(js.headers.get('Content-Type')).toContain('application/javascript');expect(js.headers.get('X-Content-Type-Options')).toBe('nosniff');
 });
 it('refuses draft, unpublished or deleted documents',async()=>{

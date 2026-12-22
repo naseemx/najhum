@@ -5,6 +5,9 @@ import { prisma } from '@/lib/db/prisma';
 import { unstable_cache } from 'next/cache';
 import { SOLUTION_CONTENT_TAG } from '@/lib/published-content/constants';
 
+export const dynamic = 'force-static';
+export const revalidate = 21600;
+
 const getPublishedSolutions = unstable_cache(async () => {
     const solutions = await prisma.solution.findMany({
       where: { isListed: true, isDraft: false, contentMode: 'HTML', publishedRevisionId: { not: null } },
@@ -19,7 +22,7 @@ const getPublishedSolutions = unstable_cache(async () => {
       orderBy: { title: 'asc' },
     });
     return formatPublicCopy(solutions);
-}, ['public-solutions-menu'], {tags:[SOLUTION_CONTENT_TAG], revalidate:3600});
+}, ['public-solutions-menu'], {tags:[SOLUTION_CONTENT_TAG], revalidate:21600});
 
 /**
  * GET /api/solutions/published
