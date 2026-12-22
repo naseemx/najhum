@@ -1,5 +1,5 @@
 import { logoBase64 } from './logo';
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { readMailSettings } from './settings';
 import { renderEmail, sender, type Enquiry } from './templates';
@@ -20,12 +20,14 @@ export async function sendContactEmails(lead: Enquiry, id: string) {
     });
     await Promise.all((['team', 'customer'] as const).map(async audience => {
       try {
-        const cid = randomUUID() + '@najhumgroup.com';
+        const cid = randomBytes(12).toString('hex') + '@najhumgroup.com';
         await transport.sendMail({
           headers: { 'Auto-Submitted': 'auto-generated' },
+          textEncoding: 'base64',
           attachments: [{
-            filename: 'najhum.png', content: Buffer.from(logoBase64, 'base64'), contentType: 'image/png',
+            filename: false, content: Buffer.from(logoBase64, 'base64'), contentType: 'image/png',
             contentDisposition: 'inline', cid,
+            headers: { 'X-Attachment-Id': cid },
           }],
           from: { name: 'Najhum Technologies', address: sender },
           to: audience === 'team' ? settings.recipient : lead.email,

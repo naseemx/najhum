@@ -49,7 +49,8 @@ export function renderEmail(settings: Settings, audience: 'team' | 'customer', l
 <body style="margin:0;background:#eff4fa;font-family:Arial,sans-serif;color:#0d1d39">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:white;border-radius:16px;overflow:hidden;table-layout:fixed;overflow-wrap:anywhere">
-<tr><td style="padding:23px 28px"><img src="${escape(logo)}" width="118" height="42" alt="Najhum" style="display:block;background:#fff;font:bold 24px/42px Arial,sans-serif;color:#0c1c38;border:0"></td></tr>
+<tr><td style="padding:23px 28px">
+<img src="${escape(logo)}" width="118" height="42" alt="Najhum" style="display:block;background:#fff;font:bold 24px/42px Arial,sans-serif;color:#0c1c38;border:0"></td></tr>
 <tr><td style="background:#0c1c38;border-bottom:4px solid #2182f5;padding:28px">
 <div style="color:#87caff;letter-spacing:2px;font:bold 11px Arial,sans-serif">${internal ? 'WEBSITE ENQUIRY' : 'ENQUIRY RECEIVED'}</div>
 <h1 style="margin:12px 0 0;font:bold 27px/1.2 Arial,sans-serif;color:white">${escape(heading)}</h1></td></tr>

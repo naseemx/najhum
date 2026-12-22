@@ -49,7 +49,14 @@ it('embeds the PNG in both MIME messages and keeps the receipt transactional', a
     expect(mime.replace(/\s/g, '')).toContain(content.toString('base64'));
     expect(mime).toContain('multipart/related');
     expect(mime).toContain('Content-ID: <' + cid + '>');
-    expect(mime).toContain('Content-Disposition: inline');
+    const imagePart = mime.slice(mime.indexOf('Content-Type: image/png'));
+    expect(imagePart).toContain('Content-Disposition: inline');
+    expect(imagePart.toLowerCase()).toContain('x-attachment-id: ' + cid);
+    expect(imagePart).not.toMatch(/(?:file)?name=/i);
+    const htmlPart = mime.split('Content-Type: text/html')[1].split('\r\n--')[0];
+    expect(htmlPart).toContain('Content-Transfer-Encoding: base64');
+    const html = Buffer.from(htmlPart.split('\r\n\r\n')[1], 'base64').toString();
+    expect(html).toContain('src="cid:' + cid + '"');
     expect(mime).toContain('Content-Type: image/png');
   }
   const [team, customer] = mocks.sendMail.mock.calls.map(([message]) => message);
